@@ -33,7 +33,7 @@ description: 解説に載せる図の作り方（切り出し・書き込み・�
 ## ファイルの置き場所と名前
 
 ```
-<試験ディレクトリ>/intermediates/
+%{EXAM_DIR}/intermediates/
 ├── figs/                 # 図のスクリプト（1 つの図に 1 つ）
 │   ├── q6_fig_1.py
 │   └── a6_fig_angles.py
@@ -42,22 +42,22 @@ description: 解説に載せる図の作り方（切り出し・書き込み・�
     └── a6_fig_angles.png
 ```
 
-- 問題の図は `q<番号>_fig_*.py`、解説の図は `a<番号>_fig_*.py`。
-- `fk.save(fig, __file__)` と書くと、`images/<スクリプト名>.png` に保存される。名前は自動でそろう。
+- 問題の図は `q%{NUM}_fig_*.py`、解説の図は `a%{NUM}_fig_*.py`。
+- `fk.save(fig, __file__)` と書くと、`images/%{FIG_NAME}.png` に保存される。名前は自動でそろう。
 - md（`intermediates/` にある）からは、`images/…` の相対パスで参照する。
 
 ## 実行のしかた
 
-プロジェクトのルートで実行する。figkit を読み込めるようにしてから、図のスクリプトを実行する。
+プロジェクトのルートで実行する。`fig.py` が figkit を読み込み、図のスクリプトを順に実行する。
 
 ```bash
-uv run <スキルのディレクトリ>/scripts/fig.py <試験ディレクトリ>/intermediates/figs/a6_fig_angles.py
-uv run <スキルのディレクトリ>/scripts/fig.py <試験ディレクトリ>/intermediates/figs     # すべて
+uv run %{SKILL_ROOT_DIR}/scripts/fig.py %{EXAM_DIR}/intermediates/figs/a6_fig_angles.py
+uv run %{SKILL_ROOT_DIR}/scripts/fig.py %{EXAM_DIR}/intermediates/figs     # すべて
 ```
 
 - フォルダを渡すと、`q*`（切り出し）を先に、`a*` をあとに実行する。`a*` が `q*` の画像を下地に使えるようにするため。
 - `_` で始まるファイルは実行しない（共通の部品を置くときに使う）。
-- 使われるフォントと LibreOffice は `uv run <スキルのディレクトリ>/scripts/fig.py --env` で確認できる。
+- 使われるフォントと LibreOffice は `uv run %{SKILL_ROOT_DIR}/scripts/fig.py --env` で確認できる。
 
 ## 書き方
 
@@ -74,7 +74,7 @@ fk.crop(page, (990, 540, 1470, 920), __file__)      # (左, 上, 右, 下) の�
 - 切り出す座標は、方眼を重ねた画像で読み取る。方眼の画像は一時フォルダに作られ、成果物には入らない。
 
   ```bash
-  uv run <スキルのディレクトリ>/scripts/fig.py --grid <試験ディレクトリ>/intermediates/images/page-2.png
+  uv run %{SKILL_ROOT_DIR}/scripts/fig.py --grid %{EXAM_DIR}/intermediates/images/page-2.png
   ```
 
 - 切り出したら画像を開いて、はみ出しや欠けがないか見る。図の見出し（「図 1」など）が入ってもよい。

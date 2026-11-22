@@ -10,8 +10,8 @@
 PDF をページごとの PNG にする（pdftoppm・pdfinfo の代わり。Linux・macOS・Windows で動く）。
 
 使い方:
-  uv run pdf2png.py <原本>.pdf -o <試験ディレクトリ>/intermediates/images        (200dpi、page-1.png, page-2.png …)
-  uv run pdf2png.py solutions.pdf -o <出力先> --dpi 70 --sheet                    (確認用。全ページを 1 枚に並べた画像も作る)
+  uv run pdf2png.py %{SOURCE_NAME}.pdf -o %{EXAM_DIR}/intermediates/images        (200dpi、page-1.png, page-2.png …)
+  uv run pdf2png.py solutions.pdf -o %{OUT_DIR} --dpi 70 --sheet                    (確認用。全ページを 1 枚に並べた画像も作る)
   uv run pdf2png.py solutions.pdf --info                                          (ページ数だけ表示)
 """
 
@@ -68,7 +68,7 @@ if __name__ == "__main__":
     ap.add_argument("--dpi", type=int, default=200, help="解像度（既定 200。読むだけなら 120、ODT の確認は 70 以上）")
     ap.add_argument("--prefix", default="page", help="ファイル名の頭（既定 page → page-1.png）")
     ap.add_argument("--pages", type=int, nargs="+", help="書き出すページ（1 始まり）。省くとすべて")
-    ap.add_argument("--sheet", action="store_true", help="全ページを並べた <prefix>-sheet.png も作る")
+    ap.add_argument("--sheet", action="store_true", help="全ページを並べた %%{PREFIX}-sheet.png も作る")
     ap.add_argument("--info", action="store_true", help="ページ数を表示するだけ")
     args = ap.parse_args()
 

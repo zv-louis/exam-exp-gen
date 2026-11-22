@@ -7,9 +7,9 @@
   - [2. 機能](#2-機能)
   - [3. 実行環境](#3-実行環境)
   - [4. インストール](#4-インストール)
-    - [4-1. マーケットプレイスからインストールする](#4-1-マーケットプレイスからインストールする)
-    - [4-2. npx skills でインストールする](#4-2-npx-skills-でインストールする)
-    - [4-3. npx openskills でインストールする](#4-3-npx-openskills-でインストールする)
+    - [4-1. npx skills でインストールする (推奨)](#4-1-npx-skills-でインストールする-推奨)
+    - [4-2. npx openskills でインストールする](#4-2-npx-openskills-でインストールする)
+    - [4-3. マーケットプレイスからインストールする](#4-3-マーケットプレイスからインストールする)
     - [4-4. 手元のディレクトリから読み込む](#4-4-手元のディレクトリから読み込む)
   - [5. 使い方](#5-使い方)
     - [5-1. スキルを使う](#5-1-スキルを使う)
@@ -30,8 +30,8 @@ Claude が従う手順は [SKILL.md](skills/exam-exp-gen/SKILL.md) にありま�
 
 ## 2. 機能
 
-- スキャン PDF をページ画像にして問題を読み、`q<番号>.md` に書き起こします。
-- 解説を `a<番号>.md` に書きます。途中式、検算、注意点が付きます。
+- スキャン PDF をページ画像にして問題を読み、`q%{NUM}.md` に書き起こします。
+- 解説を `a%{NUM}.md` に書きます。途中式、検算、注意点が付きます。
 - 解説に要る図を作ります。原本からの切り出し、書き込み、グラフ、模式図に対応しています。
 - 数式を Unicode 記号と `$$ ... $$` で書き、文書に描画します。
 - 解説を 1 つの文書（`solutions.odt` または `solutions.docx`）にまとめます。
@@ -46,8 +46,8 @@ Python の依存は、各スクリプトの先頭に PEP 723 の inline metadata
 | --- | --- | --- |
 | uv | すべてのスクリプトの実行 | 必須 |
 | 日本語フォント | 図・数式・文書（Noto Sans CJK JP、ヒラギノ、游ゴシック、メイリオなど） | 必須 |
-| LibreOffice | ODT の作成、確認用 PDF の作成 | ODT を作るときだけ |
-| Microsoft Word | 確認用 PDF の作成（LibreOffice がないとき） | Windows で任意 |
+| LibreOffice | ODT の作成、確認用 PDF の作成 | 推奨（ODT を作るときは必須） |
+| Microsoft Word | DOCX の確認用 PDF の作成（LibreOffice がないとき） | Windows で、LibreOffice の代わりに推奨 |
 
 OS ごとに要るものは次のとおりです。
 
@@ -57,13 +57,18 @@ OS ごとに要るものは次のとおりです。
 | DOCX の確認用 PDF | LibreOffice | LibreOffice か Word | LibreOffice |
 | ODT を作る | LibreOffice | LibreOffice | LibreOffice |
 
-確認用の PDF が作れない環境でも、DOCX は作れます。その場合は DOCX を開いて確かめてください。
+LibreOffice か Word のどちらかを入れておくことを推奨します。
+確認用 PDF ができると、ページの崩れを Agent が自動で確かめて手直しできるので、品質の良い文書を作れます。LibreOffice は ODT を作るときにも要ります。
+どちらも入れなくても、DOCX は作れます。  
+確認用の PDF が作れない環境では、DOCX を開いてユーザが目視で確かめてください。
 
 使われるフォントと LibreOffice は、次のコマンドで確かめられます。
 
 ```bash
-uv run skills/exam-exp-gen/scripts/fig.py --env
+uv run %{SKILL_ROOT_DIR}/scripts/fig.py --env
 ```
+
+`%{SKILL_ROOT_DIR}` は、`SKILL.md` のある場所です。このリポジトリを clone したときは `skills/exam-exp-gen`、npx でプロジェクトに入れたときは `.claude/skills/exam-exp-gen` などです。
 
 見つからないときは、環境変数で指定してください。
 
@@ -75,19 +80,7 @@ uv run skills/exam-exp-gen/scripts/fig.py --env
 
 ## 4. インストール
 
-### 4-1. マーケットプレイスからインストールする
-
-[zv-plugin-marketplace](https://github.com/zv-louis/zv-plugin-marketplace) から、Claude Code にインストールします。
-Claude Code の中で、次のコマンドを実行してください。
-
-```bash
-/plugin marketplace add zv-louis/zv-plugin-marketplace
-/plugin install exam-exp-gen@zv-plugins
-```
-
-マーケットプレイスを追加済みなら、2 行目だけで済みます。
-
-### 4-2. npx skills でインストールする
+### 4-1. npx skills でインストールする (推奨)
 
 [skills](https://github.com/vercel-labs/skills) CLI で、スキル `exam-exp-gen` だけを入れられます。Node.js が要ります。
 Claude Code のほか、Codex や Cursor など、対応するエージェントにも入れられます。
@@ -107,7 +100,7 @@ npx skills add zv-louis/exam-exp-gen --agent claude-code
 - 更新は `npx skills update`、削除は `npx skills remove exam-exp-gen` です。
 - この方法で入れたスキルは、`/exam-exp-gen` で呼び出します（プラグイン名の接頭辞は付きません）。
 
-### 4-3. npx openskills でインストールする
+### 4-2. npx openskills でインストールする
 
 [openskills](https://github.com/numman-ali/openskills) でも入れられます。
 Claude Code 形式のスキルを、ほかのエージェントでも使えるようにするツールです。Node.js が要ります。
@@ -123,12 +116,24 @@ npx openskills install zv-louis/exam-exp-gen --global
 - Claude Code 以外のエージェントで使うときは、`--universal` を付けて `.agent/skills` に入れ、`npx openskills sync` で `AGENTS.md` にスキルの一覧を書き出します。
 - 入れたスキルの確認は `npx openskills list`、更新は `npx openskills update` です。
 
+### 4-3. マーケットプレイスからインストールする
+
+[zv-plugin-marketplace](https://github.com/zv-louis/zv-plugin-marketplace) から、Claude Code にインストールします。
+Claude Code の中で、次のコマンドを実行してください。
+
+```bash
+/plugin marketplace add zv-louis/zv-plugin-marketplace
+/plugin install exam-exp-gen@zv-plugins
+```
+
+マーケットプレイスを追加済みなら、2 行目だけで済みます。
+
 ### 4-4. 手元のディレクトリから読み込む
 
 開発中のプラグインを試すときは、このプロジェクトのディレクトリを指定して、Claude Code を起動します。
 
 ```bash
-claude --plugin-dir <このプロジェクトのパス>
+claude --plugin-dir %{PROJECT_DIR}
 ```
 
 ## 5. 使い方
@@ -143,15 +148,18 @@ claude --plugin-dir <このプロジェクトのパス>
 解説を docx にして
 ```
 
-スキルは `/exam-exp-gen:exam-exp-gen` で直接呼び出すこともできます。
+スキルは、名前を指定して直接呼び出すこともできます。呼び出し名は、入れ方で変わります。
+
+- npx skills・npx openskills で入れたとき：`/exam-exp-gen`
+- プラグインとして入れたとき（4-3、4-4）：`/exam-exp-gen:exam-exp-gen`
 
 ### 5-2. 作業の流れ
 
 スキルでは以下の手順で作業を進めます。  
 
 1. **入力を確認する**：試験ディレクトリと、その中の PDF・画像を特定します。
-2. **問題を書き起こす**：`intermediates/q<番号>.md` を作ります。
-3. **解説を書く**：`intermediates/a<番号>.md` を作ります。`natural-japanese` など日本語を整えるスキルが入っていれば、書いた文章の推敲に使うことがあります（数式・数値・用語は変えません）。
+2. **問題を書き起こす**：`intermediates/q%{NUM}.md` を作ります。
+3. **解説を書く**：`intermediates/a%{NUM}.md` を作ります。`natural-japanese` など日本語を整えるスキルが入っていれば、書いた文章の推敲に使うことがあります（数式・数値・用語は変えません）。
 4. **図を作る**：必要な図を `intermediates/images/` に作り、md から参照します。
 5. **ODT または DOCX に変換する**（任意）：試験ディレクトリ直下に `.odt` か `.docx` を作ります。
 
@@ -160,8 +168,8 @@ claude --plugin-dir <このプロジェクトのパス>
 試験ごとに 1 つのディレクトリを作り、その中に置きます。
 
 ```text
-<試験ディレクトリ>/
-├── <原本>.pdf
+%{EXAM_DIR}/
+├── %{SOURCE_NAME}.pdf
 ├── solutions.docx         ← 配布用（または solutions.odt）
 └── intermediates/
     ├── q5.md              ← 問題の書き起こし

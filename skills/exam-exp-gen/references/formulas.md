@@ -41,7 +41,7 @@ description: 原本の数式・記号を忠実に再現する方針。Unicode �
 ### 2. `$$ ... $$` で書く（組版が要る式）
 
 次のいずれかを含む式は、Unicode では崩れる。`$$ ... $$` で書く。
-ODT に変換するとき、`scripts/md2odt.py` が自動で画像にして埋め込む。
+ODT・DOCX に変換するとき、`scripts/md2odt.py` の関数が自動で画像にして埋め込む（`md2docx.py` も同じ関数を使う）。
 
 - 縦に組む分数（分子・分母が式になっているもの）
 - ルートの中に式が入るもの、多重の根号
@@ -73,7 +73,7 @@ $$
 
 #### 変換後の確認
 
-- ODT を PDF にして画像で見る（[odt-export.md](odt-export.md)）。確認する点：
+- ODT・DOCX を PDF にして画像で見る（[odt-export.md](odt-export.md)、[docx-export.md](docx-export.md)）。確認する点：
   - 原本の式と、記号・添字・数値が一致しているか
   - 欠け、はみ出し、字形の違いがないか
 - 本文では、式の前後に式の意味を文で書く。式の画像だけに任せない（読み上げや検索で消えるため）。
@@ -81,7 +81,7 @@ $$
 
 #### 仕組み（調整するとき）
 
-- `scripts/md2odt.py` の `extract_formulas`、`render_formula`、`embed_formulas`。
+- `scripts/md2odt.py` の `extract_formulas`、`render_formula`、`embed_formulas`（`md2docx.py` は `embed_formulas` 以外を読み込んで使う）。
 - 描画は matplotlib の mathtext。LaTeX 本体は要らない。大きさは `EQ_FONT_PT`、解像度は `EQ_DPI`。
 - 画像は変換のたびに作り、ファイルとしては残さない。
 
@@ -99,7 +99,7 @@ ax.text(3, 0.5, r"$x=\dfrac{-b\pm\sqrt{b^2-4ac}}{2a}$", fontsize=14, ha="center"
 fk.save(fig, __file__)
 ```
 
-- ファイル名は `a<番号>_eq_<内容>.py`（画像は `a<番号>_eq_<内容>.png`）。
+- ファイル名は `a%{NUM}_eq_%{EQ_NAME}.py`（画像は `a%{NUM}_eq_%{EQ_NAME}.png`）。
 - 日本語は `$...$` の外に書く。日本語を混ぜた式は、`render_formula` の分け方（日本語と式を別々に描く）に従う。
 
 ### 3. 図（回路図、てこ、光の道すじなど）

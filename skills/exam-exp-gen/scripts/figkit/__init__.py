@@ -1,7 +1,7 @@
 """
 解説用の図を作る共通の道具（figkit）。
 
-図ごとのスクリプト（<試験ディレクトリ>/intermediates/figs/a5_fig_xxx.py）から使い、
+図ごとのスクリプト（%{EXAM_DIR}/intermediates/figs/a5_fig_xxx.py）から使い、
 `scripts/fig.py` で実行する。
 
     import figkit as fk
@@ -10,7 +10,7 @@
     fig, ax = fk.canvas((0, 10), (0, 6))   # D：模式図（等倍の座標、軸なし）
     fig, ax = fk.on_image(fk.image(__file__, "q5_fig_1.png"))  # B：画像への書き込み
     fk.crop(fk.image(__file__, "page-2.png"), (x0, y0, x1, y1), __file__)  # A：切り出し
-    fk.save(fig, __file__)           # → intermediates/images/<スクリプト名>.png
+    fk.save(fig, __file__)           # → intermediates/images/%{FIG_NAME}.png
 
 寸法の考え方：
   md2odt.py は、どの画像も本文幅 WIDTH_CM（13.8 cm）で ODT に載せる。
@@ -142,7 +142,7 @@ def image(script: str | Path, name: str) -> Path:
 
 
 def out_path(target: str | Path) -> Path:
-    """保存先。.py を渡すと、intermediates/images/<スクリプト名>.png にする。"""
+    """保存先。.py を渡すと、intermediates/images/%{FIG_NAME}.png にする。"""
     target = Path(target)
     if target.suffix == ".py":
         return images_dir(target) / f"{target.stem}.png"

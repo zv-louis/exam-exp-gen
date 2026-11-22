@@ -14,8 +14,8 @@ markdown の解説を、配布用の ODT にする。
 markdown ─(python-markdown)→ HTML ─(LibreOffice)→ ODT ─(zip を書き換え)→ 完成
 ```
 
-- 変換スクリプトは、このスキルの `scripts/md2odt.py`（`<スキルのディレクトリ>` は SKILL.md のある場所）。
-- 前提は uv と LibreOffice。pandoc は使わない（試した環境になかった）。
+- 変換スクリプトは、このスキルの `scripts/md2odt.py`（`%{SKILL_ROOT_DIR}` は SKILL.md のある場所）。
+- 前提は uv と LibreOffice。pandoc など、pip で入らない外部コマンドは使わない。
 - スクリプトには **inline metadata（PEP 723）で依存（`markdown`、`matplotlib`）を書いてある。** `uv run` で実行すれば、依存は uv が自動で用意する。
   仮想環境を作る必要も、`uv pip install` する必要もない。
   ほかのパッケージが必要になったら、スクリプト先頭の `dependencies` に足す。
@@ -25,15 +25,15 @@ markdown ─(python-markdown)→ HTML ─(LibreOffice)→ ODT ─(zip を書き�
 - 実行は、プロジェクトのルートで行う。
 
   ```bash
-  uv run <スキルのディレクトリ>/scripts/md2odt.py <試験ディレクトリ>/intermediates/a5.md -o <試験ディレクトリ>/solutions.odt
+  uv run %{SKILL_ROOT_DIR}/scripts/md2odt.py %{EXAM_DIR}/intermediates/a5.md -o %{EXAM_DIR}/solutions.odt
   ```
 
   `-o` を省くと、md と同じ場所（`intermediates/`）に ODT ができる。解説のアウトプットは試験ディレクトリ直下に出すので、`-o` で指定する。
   画像は md からの相対パスで読む（md と画像はどちらも `intermediates/` 以下にあるので、md には `images/…` と書く）。
-- **複数の md は、1 つの ODT にまとめられる。** 大問ごとに `a<番号>.md` を作った試験は、次のようにまとめる（出力先は `-o` で指定）。
+- **複数の md は、1 つの ODT にまとめられる。** 大問ごとに `a%{NUM}.md` を作った試験は、次のようにまとめる（出力先は `-o` で指定）。
 
   ```bash
-  uv run <スキルのディレクトリ>/scripts/md2odt.py <試験ディレクトリ>/intermediates/a5.md <試験ディレクトリ>/intermediates/a6.md <試験ディレクトリ>/intermediates/a7.md -o <試験ディレクトリ>/solutions.odt
+  uv run %{SKILL_ROOT_DIR}/scripts/md2odt.py %{EXAM_DIR}/intermediates/a5.md %{EXAM_DIR}/intermediates/a6.md %{EXAM_DIR}/intermediates/a7.md -o %{EXAM_DIR}/solutions.odt
   ```
 
   - 2 つ目以降の md は、先頭の `# 見出し` からページを改める。
@@ -42,7 +42,7 @@ markdown ─(python-markdown)→ HTML ─(LibreOffice)→ ODT ─(zip を書き�
   使い捨てのプロファイル（`-env:UserInstallation`）で動かすので、LibreOffice を開いたままでも変換できる。
 
   ```bash
-  soffice -env:UserInstallation=<一時フォルダ> --headless --infilter="HTML (StarWriter)" --convert-to odt:writer8 --outdir <出力先> <入力.html>
+  soffice -env:UserInstallation=%{TMP_DIR} --headless --infilter="HTML (StarWriter)" --convert-to odt:writer8 --outdir %{OUT_DIR} %{INPUT_HTML}
   ```
 
 ## 数式
@@ -90,9 +90,9 @@ ODT を目で見るために、PDF にしてから画像にする。
 確認用の PDF と画像は `intermediates/` に置く（試験ディレクトリ直下には出さない）。
 
 ```bash
-uv run <スキルのディレクトリ>/scripts/md2odt.py <a*.md …> -o <試験ディレクトリ>/solutions.odt --pdf <試験ディレクトリ>/intermediates/solutions.pdf
-uv run <スキルのディレクトリ>/scripts/pdf2png.py <試験ディレクトリ>/intermediates/solutions.pdf --info     # ページ数
-uv run <スキルのディレクトリ>/scripts/pdf2png.py <試験ディレクトリ>/intermediates/solutions.pdf -o <試験ディレクトリ>/intermediates/check --dpi 70 --sheet
+uv run %{SKILL_ROOT_DIR}/scripts/md2odt.py %{A_MD_FILES} -o %{EXAM_DIR}/solutions.odt --pdf %{EXAM_DIR}/intermediates/solutions.pdf
+uv run %{SKILL_ROOT_DIR}/scripts/pdf2png.py %{EXAM_DIR}/intermediates/solutions.pdf --info     # ページ数
+uv run %{SKILL_ROOT_DIR}/scripts/pdf2png.py %{EXAM_DIR}/intermediates/solutions.pdf -o %{EXAM_DIR}/intermediates/check --dpi 70 --sheet
 ```
 
 - `--sheet` を付けると、全ページを 1 枚に並べた `page-sheet.png` もできる。全体の崩れを一度に確認できる。
@@ -106,7 +106,7 @@ uv run <スキルのディレクトリ>/scripts/pdf2png.py <試験ディレク�
 - 表の直後に続く箇条書き（まとめ）は、表との間の余白が狭い。
 - さらにページ数を減らすなら、図を小さくするか、表を簡略にする。
 
-## 試していない代替案
+## 採用しなかった代替案
 
-- **pandoc**（`pandoc a5.md -o a5.odt`）：スタイルを参照用 ODT で一括指定でき、後処理が不要になる。インストールできれば最有力。
-- **odfpy** による ODT の直接生成：スタイルを完全に制御できるが、markdown の解析を自前で書く必要がある。
+- **pandoc**：外部コマンドで、OS によっては入らないため使わない（プロジェクトの方針）。
+- **odfpy** による ODT の直接生成：スタイルを完全に制御できるが、markdown の解析を自前で書く必要がある。DOCX は、この方針で python-docx を使って作っている（[docx-export.md](docx-export.md)）。

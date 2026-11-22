@@ -9,9 +9,9 @@
 図のスクリプトを実行する。figkit を読み込めるようにしてから、スクリプトを順に実行する。
 
 使い方:
-  uv run fig.py <試験ディレクトリ>/intermediates/figs/a5_fig_dewpoint.py   (1 つ)
-  uv run fig.py <試験ディレクトリ>/intermediates/figs                       (フォルダ内のすべて)
-  uv run fig.py --grid <試験ディレクトリ>/intermediates/images/page-2.png   (切り出し位置を測る方眼つき画像)
+  uv run fig.py %{EXAM_DIR}/intermediates/figs/a5_fig_dewpoint.py   (1 つ)
+  uv run fig.py %{EXAM_DIR}/intermediates/figs                       (フォルダ内のすべて)
+  uv run fig.py --grid %{EXAM_DIR}/intermediates/images/page-2.png   (切り出し位置を測る方眼つき画像)
   uv run fig.py --env                                                       (使うフォント・soffice を表示)
 """
 

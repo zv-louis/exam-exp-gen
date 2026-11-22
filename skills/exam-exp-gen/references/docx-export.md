@@ -21,7 +21,7 @@ markdown ─(markdown-it-py)→ トークン ─(python-docx)→ DOCX
 - 実行は、プロジェクトのルートで行う。使い方は `md2odt.py` と同じ。
 
   ```bash
-  uv run <スキルのディレクトリ>/scripts/md2docx.py <試験ディレクトリ>/intermediates/a5.md <試験ディレクトリ>/intermediates/a6.md -o <試験ディレクトリ>/solutions.docx
+  uv run %{SKILL_ROOT_DIR}/scripts/md2docx.py %{EXAM_DIR}/intermediates/a5.md %{EXAM_DIR}/intermediates/a6.md -o %{EXAM_DIR}/solutions.docx
   ```
 
   - 複数の md は 1 つの DOCX にまとめ、2 つ目からは先頭の `# 見出し` でページを改める。
@@ -30,8 +30,8 @@ markdown ─(markdown-it-py)→ トークン ─(python-docx)→ DOCX
 ## 見た目の確認
 
 ```bash
-uv run <スキルのディレクトリ>/scripts/md2docx.py <a*.md …> -o <試験ディレクトリ>/solutions.docx --pdf <試験ディレクトリ>/intermediates/solutions.pdf
-uv run <スキルのディレクトリ>/scripts/pdf2png.py <試験ディレクトリ>/intermediates/solutions.pdf -o <試験ディレクトリ>/intermediates/check --dpi 100 --sheet
+uv run %{SKILL_ROOT_DIR}/scripts/md2docx.py %{A_MD_FILES} -o %{EXAM_DIR}/solutions.docx --pdf %{EXAM_DIR}/intermediates/solutions.pdf
+uv run %{SKILL_ROOT_DIR}/scripts/pdf2png.py %{EXAM_DIR}/intermediates/solutions.pdf -o %{EXAM_DIR}/intermediates/check --dpi 100 --sheet
 ```
 
 - `--pdf` は、LibreOffice があればそれで、なければ（Windows で）Word で PDF にする。Word は pywin32 経由で、画面に出さずに動かす。

@@ -22,7 +22,7 @@ skills/exam-exp-gen/
 .data/                          試しに使う試験データ（git の管理外）
 ```
 
-- `.data/<試験ディレクトリ>/` は、スキルを試すための実データ。原本の PDF と、作った解説が入っている。コミットしない。
+- `.data/%{EXAM_DIR}/` は、スキルを試すための実データ。原本の PDF と、作った解説が入っている。コミットしない。
 - `.claude/skills/exam-exp-gen` は、スキルを手元で読み込ませるための自分自身へのリンク（git の管理外）。
 
 `references/` には、解説の書き方の決まりがある。
@@ -35,13 +35,14 @@ skills/exam-exp-gen/
 | [figures.md](skills/exam-exp-gen/references/figures.md) | 図の作り方 |
 | [odt-export.md](skills/exam-exp-gen/references/odt-export.md) | ODT への変換と、LibreOffice の制約 |
 | [docx-export.md](skills/exam-exp-gen/references/docx-export.md) | DOCX への変換と、Word での見た目の調整 |
+| [placeholders.md](skills/exam-exp-gen/references/placeholders.md) | `%{...}` 形式のプレースホルダーの一覧 |
 
 ## 開発の決まり
 
 ### スクリプト
 
 - Linux・macOS・Windows のどれでも動くようにする。
-- 実行は、プロジェクトのルートから `uv run <スクリプト>` で行う。依存は各スクリプトの先頭に PEP 723 の inline metadata で書く。依存は pip で入るものに限る。
+- 実行は、プロジェクトのルートから `uv run %{SCRIPT}` で行う。依存は各スクリプトの先頭に PEP 723 の inline metadata で書く。依存は pip で入るものに限る。
 - 外部コマンド（pandoc、pdftoppm、ImageMagick など）は使わない。例外は LibreOffice（ODT の作成と、確認用 PDF の作成）と、Windows の Word（確認用 PDF の作成だけ）。
 - OS ごとの違い（日本語フォント、LibreOffice の場所、コンソールの文字コード）は `scripts/figkit/env.py` にまとめる。ほかのスクリプトに OS の分岐を書かない。
   - 例外：`md2docx.py` の確認用 PDF は、LibreOffice がない Windows でだけ Word を使う。
@@ -57,21 +58,21 @@ skills/exam-exp-gen/
 
 ### スクリプトのコマンド
 
-どれもプロジェクトのルートで `uv run` で実行する。`<試験>` は試験ディレクトリ。
+どれもプロジェクトのルートで `uv run` で実行する。`%{EXAM_DIR}` は試験ディレクトリ。
 
 #### `pdf2png.py`
 
 PDF をページごとの PNG にする。
 
 ```bash
-uv run skills/exam-exp-gen/scripts/pdf2png.py <試験>/<原本>.pdf -o <試験>/intermediates/images
+uv run skills/exam-exp-gen/scripts/pdf2png.py %{EXAM_DIR}/%{SOURCE_NAME}.pdf -o %{EXAM_DIR}/intermediates/images
 ```
 
 - `-o, --outdir DIR`：出力先。なければ作る。
 - `--dpi DPI`：解像度。既定は 200。読むだけなら 120、ODT・DOCX の確認は 70 以上にする。
 - `--prefix PREFIX`：ファイル名の頭。既定は `page`（`page-1.png`）。
 - `--pages N [N ...]`：書き出すページ（1 始まり）。省くとすべて。
-- `--sheet`：全ページを並べた `<prefix>-sheet.png` も作る。
+- `--sheet`：全ページを並べた `%{PREFIX}-sheet.png` も作る。
 - `--info`：ページ数を表示するだけ。
 
 #### `fig.py`
@@ -79,7 +80,7 @@ uv run skills/exam-exp-gen/scripts/pdf2png.py <試験>/<原本>.pdf -o <試験>/
 図のスクリプト（`intermediates/figs/*.py`）を実行する。作図の共通部品は `scripts/figkit/`。
 
 ```bash
-uv run skills/exam-exp-gen/scripts/fig.py <試験>/intermediates/figs
+uv run skills/exam-exp-gen/scripts/fig.py %{EXAM_DIR}/intermediates/figs
 ```
 
 - `paths`：図のスクリプト、またはそれを入れたフォルダ。
@@ -92,8 +93,8 @@ uv run skills/exam-exp-gen/scripts/fig.py <試験>/intermediates/figs
 md を DOCX にする。python-docx で直接作るので、LibreOffice は要らない。
 
 ```bash
-uv run skills/exam-exp-gen/scripts/md2docx.py <試験>/intermediates/a5.md <試験>/intermediates/a6.md \
-    -o <試験>/solutions.docx --pdf <試験>/intermediates/solutions.pdf
+uv run skills/exam-exp-gen/scripts/md2docx.py %{EXAM_DIR}/intermediates/a5.md %{EXAM_DIR}/intermediates/a6.md \
+    -o %{EXAM_DIR}/solutions.docx --pdf %{EXAM_DIR}/intermediates/solutions.pdf
 ```
 
 - `md`：変換する md。複数なら 1 つの DOCX にまとめる。
@@ -105,7 +106,7 @@ uv run skills/exam-exp-gen/scripts/md2docx.py <試験>/intermediates/a5.md <試�
 md を ODT にする。LibreOffice を使う。引数は `md2docx.py` と同じ。
 
 ```bash
-uv run skills/exam-exp-gen/scripts/md2odt.py <試験>/intermediates/a5.md -o <試験>/solutions.odt
+uv run skills/exam-exp-gen/scripts/md2odt.py %{EXAM_DIR}/intermediates/a5.md -o %{EXAM_DIR}/solutions.odt
 ```
 
 #### 見た目の確認
@@ -113,8 +114,8 @@ uv run skills/exam-exp-gen/scripts/md2odt.py <試験>/intermediates/a5.md -o <�
 確認用の PDF をページ画像にして見る。
 
 ```bash
-uv run skills/exam-exp-gen/scripts/pdf2png.py <試験>/intermediates/solutions.pdf \
-    -o <試験>/intermediates/check --dpi 100 --sheet
+uv run skills/exam-exp-gen/scripts/pdf2png.py %{EXAM_DIR}/intermediates/solutions.pdf \
+    -o %{EXAM_DIR}/intermediates/check --dpi 100 --sheet
 ```
 
 ### 変更したら確かめること
@@ -127,6 +128,6 @@ uv run skills/exam-exp-gen/scripts/pdf2png.py <試験>/intermediates/solutions.p
 ### 文書の書き方
 
 - SKILL.md・references・README は日本語で、短い文で書く。
-- SKILL.md・references には、プロジェクト名や特定の試験ディレクトリ名を書かない。パスは `<スキルのディレクトリ>`、`<試験ディレクトリ>` のように書く。
+- SKILL.md・references には、プロジェクト名や特定の試験ディレクトリ名を書かない。パスは `%{SKILL_ROOT_DIR}`、`%{EXAM_DIR}` のように書く。新しいプレースホルダーは、`references/placeholders.md` に追記する。プレースホルダーの接頭文字は `%`（`%{...}`）。シェルの `${...}` と混同しないため、`$` は使わない。
   - README はプラグインの説明なので、プラグイン名（exam-exp-gen）を書いてよい。特定の試験ディレクトリ名は書かない。
 - 手順を変えたら、SKILL.md、該当する references、ルートの README の 3 つをそろえる。
