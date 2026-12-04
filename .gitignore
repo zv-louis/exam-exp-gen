@@ -17,4 +17,5 @@ build/
 
 # self symbolic link for claude skills
 .claude/skills/exam-exp-gen
+.agents/skills/exam-exp-gen
 
