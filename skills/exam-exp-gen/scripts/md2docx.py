@@ -35,13 +35,14 @@ from pathlib import Path
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH, WD_BREAK, WD_LINE_SPACING
-from docx.oxml import OxmlElement
+from docx.opc.oxml import serialize_part_xml
+from docx.oxml import OxmlElement, parse_xml
 from docx.oxml.ns import qn
 from docx.shared import Cm, Pt, RGBColor
 from markdown_it import MarkdownIt
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from figkit.env import jp_font, mono_font, utf8_console  # noqa: E402
+from figkit.env import JP_LOCALE, jp_font, mono_font, utf8_console  # noqa: E402
 from md2odt import EQ_DPI, extract_formulas, render_formula  # noqa: E402
 
 ACCENT = RGBColor(0x1E, 0x64, 0xC8)
@@ -100,8 +101,26 @@ def para_border(paragraph, side: str, color: str, size: int = 12, space: int = 4
     bdr.append(b)
 
 
+def set_japanese_defaults(styles, font: str):
+    """標準テンプレートの東アジア用フォントと言語をそろえる。"""
+    defaults = styles.find("./w:docDefaults/w:rPrDefault/w:rPr", namespaces=styles.nsmap)
+    fonts = defaults.find(qn("w:rFonts"))
+    fonts.attrib.pop(qn("w:eastAsiaTheme"), None)
+    fonts.set(qn("w:eastAsia"), font)
+    defaults.find(qn("w:lang")).set(qn("w:eastAsia"), JP_LOCALE)
+
+
 def setup_styles(doc: Document):
     font = jp_font()
+    set_japanese_defaults(doc.styles.element, font)
+    # python-docx が XML として扱わない、効果付きスタイルの既定値も合わせる。
+    for part in doc.part.related_parts.values():
+        if part.partname == "/word/stylesWithEffects.xml":
+            styles = parse_xml(part.blob)
+            set_japanese_defaults(styles, font)
+            part._blob = serialize_part_xml(styles)
+    for lang in doc.settings.element.iter(qn("w:themeFontLang")):
+        lang.set(qn("w:eastAsia"), JP_LOCALE)
     sec = doc.sections[0]
     sec.page_width, sec.page_height = Cm(21.0), Cm(29.7)
     sec.left_margin = sec.right_margin = Cm(1.8)

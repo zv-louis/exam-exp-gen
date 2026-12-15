@@ -16,7 +16,7 @@ markdown ─(python-markdown)→ HTML ─(LibreOffice)→ ODT ─(zip を書き�
 
 - 変換スクリプトは、このスキルの `scripts/md2odt.py`（`%{SKILL_ROOT_DIR}` は SKILL.md のある場所）。
 - 前提は uv と LibreOffice。pandoc など、pip で入らない外部コマンドは使わない。
-- スクリプトには **inline metadata（PEP 723）で依存（`markdown`、`matplotlib`）を書いてある。** `uv run` で実行すれば、依存は uv が自動で用意する。
+- スクリプトには **inline metadata（PEP 723）で依存（`markdown`、`matplotlib`、`lxml`）を書いてある。** `uv run` で実行すれば、依存は uv が自動で用意する。
   仮想環境を作る必要も、`uv pip install` する必要もない。
   ほかのパッケージが必要になったら、スクリプト先頭の `dependencies` に足す。
 - 本文のフォントと LibreOffice の場所は、OS に合わせて `scripts/figkit/env.py` が探す（[figures.md](figures.md) の「フォント」）。
@@ -66,6 +66,7 @@ markdown ─(python-markdown)→ HTML ─(LibreOffice)→ ODT ─(zip を書き�
 
 | 問題 | 原因 | 対処 |
 |---|---|---|
+| 日本語フォントを指定しても、既定の言語とフォントに中国語が残った | LibreOffice が HTML の取り込み時に環境の既定値を使った | 変換後に東アジア言語を日本語にし、既定の和文フォントを本文にそろえる。等幅フォントと記号用フォントは保つ |
 | 画像が ODT に入らない恐れがあった | HTML の相対パス画像は、リンクのままになる可能性がある | PNG を base64 の data URI にして HTML に埋め込む。変換後の ODT の `Pictures/` に入ることを確認済み |
 | 画像が用紙幅をはみ出して切れた | CSS の `max-width` が無視される | `<img>` に `width` と `height` の属性を付ける。縦横比は PNG ヘッダ（IHDR）から計算 |
 | 表に罫線が出ない | CSS の `border` が無視される | `<table border="1" cellspacing="0" cellpadding="3">` と属性で指定する |
@@ -85,6 +86,8 @@ markdown ─(python-markdown)→ HTML ─(LibreOffice)→ ODT ─(zip を書き�
 行送りが窮屈なら、`118%` を `130%` 程度に上げる。
 
 ## 見た目の確認
+
+ODT を ZIP として開き、`styles.xml` と `content.xml` を調べる。既定の段落で `style:font-name-asian` が選んだ日本語フォント、`style:language-asian` が `ja`、`style:country-asian` が `JP` になっているか確かめる。本文・見出し・表で別の言語に上書きされていないかも見る。
 
 ODT を目で見るために、PDF にしてから画像にする。
 確認用の PDF と画像は `intermediates/` に置く（試験ディレクトリ直下には出さない）。

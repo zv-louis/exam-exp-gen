@@ -104,9 +104,10 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(uv run:*)
 
 - ユーザーが配布用の文書を求めたときだけ行う。
 - 形式は、ユーザーの指定に従う。指定がなければ、LibreOffice があれば ODT、なければ DOCX にする（`fig.py --env` で確認できる）。
-- 次の 3 つは、ODT と DOCX に共通する。
+- 次の 4 つは、ODT と DOCX に共通する。
   - 大問が複数あるときは、すべての `intermediates/a%{NUM}.md` を **1 つの文書**（`%{EXAM_DIR}/solutions.odt` または `%{EXAM_DIR}/solutions.docx`）にまとめる。大問ごとには作らない。
   - 文書は、試験ディレクトリ直下に出す。`intermediates/` には出さない。
+  - 選んだ日本語フォントに合わせて、文書の東アジア言語を日本語（`ja-JP`）にする。変換後は各形式の「見た目の確認」に従い、既定のフォントと言語が一致しているか確かめる。
   - 変換時に `--pdf` で PDF も作り、`pdf2png.py` で 70dpi 以上の画像にして崩れを確認する。
 - **ODT のとき**は `scripts/md2odt.py` を使う。LibreOffice が必須。手順と注意点は [references/odt-export.md](references/odt-export.md)。
   LibreOffice は CSS をほとんど無視するため、見た目は HTML 属性と変換後のスタイル書き換えで整える。

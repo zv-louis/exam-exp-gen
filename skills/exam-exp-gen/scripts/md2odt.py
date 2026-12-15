@@ -2,6 +2,7 @@
 # /// script
 # requires-python = ">=3.12"
 # dependencies = [
+#     "lxml",
 #     "markdown",
 #     "matplotlib",
 # ]
@@ -37,9 +38,10 @@ from html import escape
 from pathlib import Path
 
 import markdown
+from lxml import etree
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from figkit.env import jp_font, mono_font, soffice, utf8_console  # noqa: E402
+from figkit.env import JP_LOCALE, jp_font, mono_font, soffice, utf8_console  # noqa: E402
 
 CSS = """
 @page { size: A4; margin: 1.8cm; }
@@ -171,16 +173,48 @@ STYLE_PATCHES = [
 ]
 
 
-def tighten_spacing(odt: Path):
+def japanese_styles(roots):
+    """LibreOffice の既定の東アジア言語とフォントを日本語用にそろえる。"""
+    style = "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}"
+    lang, country = JP_LOCALE.split("-")
+    font = jp_font()
+    replaced = set()
+    for root in roots:
+        for props in root.iter(style + "text-properties"):
+            attrs = props.attrib
+            name = attrs.get(style + "font-name-asian")
+            if name or style + "language-asian" in attrs or style + "country-asian" in attrs:
+                attrs[style + "language-asian"] = lang
+                attrs[style + "country-asian"] = country
+            if name and name not in (font, mono_font(), "OpenSymbol"):
+                replaced.add(name)
+                attrs[style + "font-name-asian"] = font
+                attrs.pop(style + "font-family-asian", None)
+
+    # 同じ宣言が両方の XML にある。欧文や記号で使うフォントは残す。
+    for root in roots:
+        for attr in ("font-name", "font-name-asian", "font-name-complex"):
+            replaced.difference_update(el.get(style + attr) for el in root.iter())
+    for root in roots:
+        for face in list(root.iter(style + "font-face")):
+            if face.get(style + "name") in replaced:
+                face.getparent().remove(face)
+
+
+def adjust_styles(odt: Path):
     with zipfile.ZipFile(odt) as z:
         items = [(i, z.read(i.filename)) for i in z.infolist()]
+    roots = {}
+    for info, data in items:
+        if info.filename in ("styles.xml", "content.xml"):
+            for old, new in STYLE_PATCHES:
+                data = data.replace(old.encode(), new.encode())
+            roots[info.filename] = etree.fromstring(data)
+    japanese_styles(roots.values())
     with zipfile.ZipFile(odt, "w") as z:
         for info, data in items:  # mimetype を先頭・無圧縮のまま書き戻す
-            if info.filename in ("styles.xml", "content.xml"):
-                text = data.decode("utf-8")
-                for old, new in STYLE_PATCHES:
-                    text = text.replace(old, new)
-                data = text.encode("utf-8")
+            if info.filename in roots:
+                data = etree.tostring(roots[info.filename], encoding="UTF-8", xml_declaration=True)
             z.writestr(info, data, compress_type=info.compress_type)
 
 
@@ -214,13 +248,13 @@ def main(srcs: list[Path], out: Path, pdf: Path | None = None):
     bodies = [md_to_body(s) for s in srcs]
     bodies[1:] = [b.replace("<h1>", '<h1 style="page-break-before: always">', 1) for b in bodies[1:]]
     css = CSS.replace("__FONT__", jp_font()).replace("__MONO__", mono_font())
-    html = f'<html><head><meta charset="utf-8"><style>{css}</style></head><body>{"".join(bodies)}</body></html>'
+    html = f'<html lang="{JP_LOCALE}"><head><meta charset="utf-8"><style>{css}</style></head><body>{"".join(bodies)}</body></html>'
     out.parent.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         h = Path(tmp) / f"{out.stem}.html"
         h.write_text(html, encoding="utf-8")
         run_soffice("--infilter=HTML (StarWriter)", "--convert-to", "odt:writer8", "--outdir", str(out.parent), str(h))
-    tighten_spacing(out)
+    adjust_styles(out)
     print(f"保存しました: {out}（フォント: {jp_font()}）")
     if pdf:
         to_pdf(out, pdf)

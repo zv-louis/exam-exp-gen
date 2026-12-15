@@ -17,6 +17,9 @@ import sys
 from functools import cache
 from pathlib import Path
 
+# jp_font() と mono_font() は、環境変数で指定する場合も日本語用。
+JP_LOCALE = "ja-JP"
+
 # 上から順に探す。Linux（Noto）→ macOS（ヒラギノ）→ Windows（游ゴシック・メイリオ）→ その他
 JP_FONTS = [
     "Noto Sans CJK JP",

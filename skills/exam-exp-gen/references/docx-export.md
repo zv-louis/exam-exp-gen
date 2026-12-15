@@ -29,6 +29,8 @@ markdown ─(markdown-it-py)→ トークン ─(python-docx)→ DOCX
 
 ## 見た目の確認
 
+DOCX を ZIP として開き、`word/styles.xml` の `w:docDefaults` を調べる。`w:rFonts` の `w:eastAsia` が選んだ日本語フォント、`w:lang` の `w:eastAsia` が `ja-JP` になっているか確かめる。`word/stylesWithEffects.xml` があれば、同じ設定か確認する。
+
 ```bash
 uv run %{SKILL_ROOT_DIR}/scripts/md2docx.py %{A_MD_FILES} -o %{EXAM_DIR}/solutions.docx --pdf %{EXAM_DIR}/intermediates/solutions.pdf
 uv run %{SKILL_ROOT_DIR}/scripts/pdf2png.py %{EXAM_DIR}/intermediates/solutions.pdf -o %{EXAM_DIR}/intermediates/check --dpi 100 --sheet
@@ -46,6 +48,7 @@ uv run %{SKILL_ROOT_DIR}/scripts/pdf2png.py %{EXAM_DIR}/intermediates/solutions.
 
 | 問題 | 原因 | 対処 |
 |---|---|---|
+| 日本語フォントを指定しても東アジア言語が英語になった | 標準テンプレートの言語設定が残った | 通常のスタイルと効果付きスタイルの既定値に、選んだ日本語フォントと `ja-JP` を指定する。テーマの東アジア言語もそろえる |
 | 7 ページになった（ODT は 4 ページ） | 行送りを倍数（1.18）で指定すると、字の上下の余白が大きいフォント（Noto Sans JP）で行が広がる | 行送りを固定値（`LINE_PT` = 16pt）にした。4 ページになった |
 | 行送りを固定値にすると、画像が切れる | 固定値の行の高さに画像が収まらない | 画像と数式の段落だけ、行送りを 1 行（single）に戻す |
 | 表が縦に長くなった | python-docx の表は列幅が均等 | 列幅を、各列の文字数に合わせて本文幅に割り振る（`col_widths`） |
