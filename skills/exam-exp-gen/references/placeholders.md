@@ -17,6 +17,7 @@ SKILL.md と references では、実行時に値が決まるものを `%{...}` �
 | `%{EXAM_DIR}` | 試験ディレクトリ。試験ごとに 1 つ作る | `20250115`、`20250115_A高校` |
 | `%{EXAM_LABEL}` | 試験ディレクトリ名の `YYYYMMDD_` の後ろ。学校名など | |
 | `%{SOURCE_NAME}` | 原本のファイル名（拡張子を除く） | |
+| `%{ANSWER_NAME}` | 答案用紙のファイル名（拡張子を除く） | |
 | `%{TMP_DIR}` | 一時フォルダ | |
 | `%{OUT_DIR}` | 出力先のフォルダ | |
 | `%{INPUT_HTML}` | 変換元の HTML ファイル | |
@@ -41,7 +42,7 @@ SKILL.md と references では、実行時に値が決まるものを `%{...}` �
 
 ## 書式の型の中身
 
-[explanation-style.md](explanation-style.md) と [output-layout.md](output-layout.md) の型に出てくる。型の中の、書く内容を入れる場所。
+[explanation-style.md](explanation-style.md)、[output-layout.md](output-layout.md)、[grading.md](grading.md) の型に出てくる。型の中の、書く内容を入れる場所。
 
 | 名前 | 入れる内容 |
 | --- | --- |
@@ -52,3 +53,5 @@ SKILL.md と references では、実行時に値が決まるものを `%{...}` �
 | `%{TAKEAWAYS}` | 覚えておくこと |
 | `%{INTRO}` | 問題の導入文 |
 | `%{QUESTION_TEXT}` | 設問文 |
+| `%{QUESTION_ID}` | 答案の判定の表に書く設問の番号 |
+| `%{STUDENT_ANSWER}` | 答案に書かれていた解答 |

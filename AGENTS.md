@@ -35,6 +35,7 @@ skills/exam-exp-gen/
 | [figures.md](skills/exam-exp-gen/references/figures.md) | 図の作り方 |
 | [odt-export.md](skills/exam-exp-gen/references/odt-export.md) | ODT への変換と、LibreOffice の制約 |
 | [docx-export.md](skills/exam-exp-gen/references/docx-export.md) | DOCX への変換と、Word での見た目の調整 |
+| [grading.md](skills/exam-exp-gen/references/grading.md) | 答案用紙の読み方、正誤の判定、解説への書き方 |
 | [placeholders.md](skills/exam-exp-gen/references/placeholders.md) | `%{...}` 形式のプレースホルダーの一覧 |
 
 ## 開発の決まり
@@ -72,6 +73,8 @@ uv run skills/exam-exp-gen/scripts/pdf2png.py %{EXAM_DIR}/%{SOURCE_NAME}.pdf -o 
 - `--dpi DPI`：解像度。既定は 200。読むだけなら 120、ODT・DOCX の確認は 70 以上にする。
 - `--prefix PREFIX`：ファイル名の頭。既定は `page`（`page-1.png`）。
 - `--pages N [N ...]`：書き出すページ（1 始まり）。省くとすべて。
+- `--rotate {90,180,270}`：時計回りに回す角度。逆さまにスキャンされたページ用。
+- `--crop X0 Y0 X1 Y1`：書き出す範囲（0〜1 の割合）。手書きを拡大して読むときに使う。
 - `--sheet`：全ページを並べた `%{PREFIX}-sheet.png` も作る。
 - `--info`：ページ数を表示するだけ。
 

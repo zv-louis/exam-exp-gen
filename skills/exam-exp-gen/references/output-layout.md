@@ -12,6 +12,7 @@ description: 試験ディレクトリの構成と、問題の書き起こし（q
 ```
 %{EXAM_DIR}/
 ├── %{SOURCE_NAME}.pdf            # スキャン PDF（入力）
+├── %{ANSWER_NAME}.pdf            # 答案用紙のスキャン PDF（入力。判定するときだけ。grading.md）
 ├── solutions.odt         # 解説のアウトプット（任意）。全大問の解説を 1 つにまとめたもの（DOCX なら solutions.docx）
 └── intermediates/        # 作成途中のファイル
     ├── q%{NUM}.md          # 問題の書き起こし
@@ -21,6 +22,7 @@ description: 試験ディレクトリの構成と、問題の書き起こし（q
     │   └── a%{NUM}_fig_*.py
     ├── images/             # 画像類
     │   ├── page-%{PAGE_NO}.png        # PDF のページ画像
+    │   ├── answer-*.png        # 答案用紙のページ画像・拡大画像（判定するとき。--rotate、--crop）
     │   ├── q%{NUM}_fig_*.png   # 問題に載っている図（切り出し）
     │   └── a%{NUM}_fig_*.png   # 解説用に作った図
     ├── solutions.pdf       # 変換後の確認用 PDF（--pdf）

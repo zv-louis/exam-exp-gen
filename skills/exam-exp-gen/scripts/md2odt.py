@@ -243,7 +243,15 @@ def to_pdf(odt: Path, pdf: Path):
     print(f"保存しました: {pdf}")
 
 
+def check_not_open(out: Path):
+    """出力先の ODT が LibreOffice で開かれていないか確かめる（開いたままだと、上書きが失敗する）。"""
+    lock = out.parent / f".~lock.{out.name}#"
+    if lock.exists():
+        sys.exit(f"{out} は LibreOffice で開かれています。閉じてからやり直してください（ロックファイル: {lock}）")
+
+
 def main(srcs: list[Path], out: Path, pdf: Path | None = None):
+    check_not_open(out)
     # 複数の md は、2 つ目からページを改めて 1 つの ODT にまとめる（画像は md ごとの場所から読む）
     bodies = [md_to_body(s) for s in srcs]
     bodies[1:] = [b.replace("<h1>", '<h1 style="page-break-before: always">', 1) for b in bodies[1:]]

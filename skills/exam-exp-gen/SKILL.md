@@ -2,7 +2,8 @@
 name: exam-exp-gen
 description: >
   試験問題（PDF・画像・テキスト）を読み込み、解説を markdown で生成し、必要なら ODT・DOCX にするスキル。
-  「この問題の解説を作って」「試験問題を解説して」「過去問の解説を書いて」「解説を docx にして」といった依頼で使う。
+  答案用紙があれば、書かれた解答の正誤を判定して解説に載せる。
+  「この問題の解説を作って」「試験問題を解説して」「過去問の解説を書いて」「解説を docx（または odt）にして」「答案の正誤を判定して」といった依頼で使う。
 allowed-tools: Read, Write, Edit, Glob, Grep, Bash(uv run:*)
 ---
 
@@ -38,7 +39,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(uv run:*)
 
 1. **入力を確認する**：試験ディレクトリと、その中の PDF・画像を特定する。
 2. **問題を書き起こす**：`intermediates/q%{NUM}.md` を作る。
-3. **解説を書く**：`intermediates/a%{NUM}.md` を作る。
+3. **解説を書く**：`intermediates/a%{NUM}.md` を作る。答案用紙があるときは、答案の判定も書く（手順 3-2）。
 4. **図を作る**：必要な図を `intermediates/images/` に作り、md から参照する。
 5. **（任意）ODT または DOCX に変換する**：解説のアウトプットとして、試験ディレクトリ直下に `.odt` か `.docx` を作る。
 
@@ -48,6 +49,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(uv run:*)
 |---|---|
 | 1〜2 | [references/output-layout.md](references/output-layout.md) |
 | 3 | [references/explanation-style.md](references/explanation-style.md) |
+| 3-2 | [references/grading.md](references/grading.md)（答案の判定） |
 | 2〜3 | [references/formulas.md](references/formulas.md)（数式・記号） |
 | 4 | [references/figures.md](references/figures.md) |
 | 5 | [references/odt-export.md](references/odt-export.md)（ODT）、[references/docx-export.md](references/docx-export.md)（DOCX） |
@@ -63,6 +65,9 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(uv run:*)
 - **解説の対象と粒度は、問題から判断できないときは、書き始める前にユーザーに問い合わせる。**
   - 対象：どの大問・設問を解説するか。依頼に「すべて」などの指定がなく、PDF に複数の大問があるとき。
   - 読み手：学年と前提知識。依頼にも、試験ディレクトリの既存の解説にも指定がなければ、必ず聞く。推測や既定値で進めない。
+    - 聞けないとき（ユーザーが「そのまま進めて」と言った場合など）だけ、試験の種類（高校入試など）から読み手を想定して進める。
+    - 想定した読み手は、作業の最初のメッセージに書き、ユーザーが直せるようにする。ほかの試験ディレクトリの解説を、手がかりにしない。
+  - 判定の範囲：答案用紙があるとき、どの設問を判定するか。依頼で範囲が決まらないとき。
   - 粒度：途中式をどこまで書くか、別解や発展を入れるか、図をどこまで作るか。依頼や既存の解説から決められないとき。
   - 問い合わせは、選択肢を添えて 1 回にまとめる。推奨があれば先頭に書く。
   - 依頼から判断できることは、聞かずに進める。聞くのは、答えで成果物が大きく変わるときだけにする。
@@ -91,6 +96,17 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(uv run:*)
 - 文体は [references/explanation-style.md](references/explanation-style.md) の「文体」に従う。
 - 書き終えたら、`natural-japanese` など日本語を整えるスキルが使える環境では、解説の文章の推敲に使ってよい。使えない環境では、この工程を省く。
   推敲の決まり（変えてよいもの、保つもの、見直し）は、[references/explanation-style.md](references/explanation-style.md) の「推敲」に従う。
+
+### 3-2. （任意）答案を判定する
+
+- 依頼に答案用紙（解答を書き込んだもの）があるときだけ行う。判定は、`a%{NUM}.md` の中に書く。
+- 手順と書式は [references/grading.md](references/grading.md)。要点は次のとおり。
+  - 判定する設問は、依頼の範囲だけにする。問題が手元にない設問は、判定しない。
+  - 答案は、書いてあるとおりに読む。読めない字は、推測せずユーザーに確認する。
+  - 向きの違うページは `pdf2png.py --rotate` で回し、手書きは `--crop` で拡大して読む。
+  - 判定は 〇・△・✕ で書く。
+  - 配点が問題用紙・答案用紙などに書かれているときだけ、得点を付ける。書かれていなければ、点数は付けず、そのことを書く。配点を推測で決めない。
+  - 冒頭に判定の表、設問ごとに講評、まとめの前に模範解答例を置く。
 
 ### 4. 図を作る
 
@@ -127,7 +143,7 @@ Linux・macOS・Windows のどれでも動くようにする。
 
 | スクリプト | 用途 |
 |---|---|
-| `scripts/pdf2png.py` | PDF をページ画像にする（手順 1、変換後の確認） |
+| `scripts/pdf2png.py` | PDF をページ画像にする（手順 1、答案を読む 3-2、変換後の確認）。`--rotate` で向きを直し、`--crop` で拡大する |
 | `scripts/fig.py` | 図のスクリプトを実行する（手順 4） |
 | `scripts/figkit/` | 作図の共通部品と、OS ごとの違いの吸収 |
 | `scripts/md2odt.py` | md を ODT にする（手順 5） |
@@ -142,6 +158,7 @@ Linux・macOS・Windows のどれでも動くようにする。
 ## 守ること
 
 - 解説の対象や粒度が判断できないまま書き始めない。迷ったら、先に聞く（手順 1）。
+- 答案は、書いてあるとおりに読む。誤りを直して読まない。読めない字は、確認する。
 - 問題の内容を書き換えない。誤字や取り消しがあれば、そのまま書き起こして注記する。
 - 答えは、問題文と表から導けることを確認してから書く。
 - 試験ディレクトリの外にファイルを作らない。

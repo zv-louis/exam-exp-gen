@@ -72,6 +72,7 @@ markdown ─(python-markdown)→ HTML ─(LibreOffice)→ ODT ─(zip を書き�
 | 表に罫線が出ない | CSS の `border` が無視される | `<table border="1" cellspacing="0" cellpadding="3">` と属性で指定する |
 | 行送りが広い（6ページになった） | CSS の `line-height` と余白が無視され、`Standard` スタイルが 160% のままだった | 変換後に `styles.xml` と `content.xml` の値を書き換える。6ページが4ページになった |
 | 表が 1 行目の途中でページをまたぎ、次のページの先頭に空行が出た | LibreOffice が表をページの途中で分割した | 変換後に `content.xml` の `<style:table-properties>` へ `style:may-break-between-rows="false"` を足し、表を分けないようにした（`STYLE_PATCHES` に入れてある） |
+| 上書きしようとして、`SfxBaseModel::impl_store ... failed`（Abort Code:27）で止まった | 出力先の ODT が LibreOffice で開かれたままで、ロックされていた（`.~lock.%{名前}.odt#` が残る） | 変換の前にロックファイルを調べ、あれば「閉じてからやり直す」と表示して止まる（`check_not_open`）。ユーザーが開いているときは、こちらで閉じない。別の名前で作って内容を確かめ、閉じてもらってから上書きする |
 | 見出しだけ明朝体になった | 本文用のフォント指定が見出しに効かない | CSS で `h1`〜`h4`、`th`、`td` にも `font-family` を指定する |
 
 ## スタイルの調整

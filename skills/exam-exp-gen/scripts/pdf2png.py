@@ -13,6 +13,8 @@ PDF をページごとの PNG にする（pdftoppm・pdfinfo の代わり。Linu
   uv run pdf2png.py %{SOURCE_NAME}.pdf -o %{EXAM_DIR}/intermediates/images        (200dpi、page-1.png, page-2.png …)
   uv run pdf2png.py solutions.pdf -o %{OUT_DIR} --dpi 70 --sheet                    (確認用。全ページを 1 枚に並べた画像も作る)
   uv run pdf2png.py solutions.pdf --info                                          (ページ数だけ表示)
+  uv run pdf2png.py %{SOURCE_NAME}.pdf -o %{OUT_DIR} --pages 1 --rotate 180       (上下逆さまのページを回して書き出す)
+  uv run pdf2png.py %{SOURCE_NAME}.pdf -o %{OUT_DIR} --pages 1 --crop 0.1 0.5 0.9 0.9 --dpi 250   (一部を拡大して読む)
 """
 
 import argparse
@@ -28,12 +30,25 @@ def utf8_console():
             s.reconfigure(encoding="utf-8", errors="replace")
 
 
-def convert(pdf: Path, outdir: Path, dpi: int, prefix: str, pages: list[int] | None) -> list[Path]:
+def convert(
+    pdf: Path,
+    outdir: Path,
+    dpi: int,
+    prefix: str,
+    pages: list[int] | None,
+    rotate: int = 0,
+    crop: list[float] | None = None,
+) -> list[Path]:
     outdir.mkdir(parents=True, exist_ok=True)
     doc = pdfium.PdfDocument(pdf)
     outs = []
     for n in pages or range(1, len(doc) + 1):
         img = doc[n - 1].render(scale=dpi / 72).to_pil()
+        if rotate:
+            img = img.rotate(-rotate, expand=True)  # 時計回りに回す
+        if crop:
+            x0, y0, x1, y1 = crop
+            img = img.crop((int(img.width * x0), int(img.height * y0), int(img.width * x1), int(img.height * y1)))
         out = outdir / f"{prefix}-{n}.png"
         img.save(out)
         outs.append(out)
@@ -68,6 +83,14 @@ if __name__ == "__main__":
     ap.add_argument("--dpi", type=int, default=200, help="解像度（既定 200。読むだけなら 120、ODT の確認は 70 以上）")
     ap.add_argument("--prefix", default="page", help="ファイル名の頭（既定 page → page-1.png）")
     ap.add_argument("--pages", type=int, nargs="+", help="書き出すページ（1 始まり）。省くとすべて")
+    ap.add_argument("--rotate", type=int, choices=[90, 180, 270], help="時計回りに回す角度。逆さまにスキャンされたページ用")
+    ap.add_argument(
+        "--crop",
+        type=float,
+        nargs=4,
+        metavar=("X0", "Y0", "X1", "Y1"),
+        help="書き出す範囲。左上と右下を 0〜1 の割合で指定する（回転のあとの画像に対して）。手書きを拡大して読むときに使う",
+    )
     ap.add_argument("--sheet", action="store_true", help="全ページを並べた %%{PREFIX}-sheet.png も作る")
     ap.add_argument("--info", action="store_true", help="ページ数を表示するだけ")
     args = ap.parse_args()
@@ -77,6 +100,8 @@ if __name__ == "__main__":
         sys.exit()
     if not args.outdir:
         ap.error("-o で出力先を指定してください")
-    outs = convert(args.pdf, args.outdir, args.dpi, args.prefix, args.pages)
+    if args.crop and not (0 <= args.crop[0] < args.crop[2] <= 1 and 0 <= args.crop[1] < args.crop[3] <= 1):
+        ap.error("--crop は X0 < X1、Y0 < Y1 で、すべて 0〜1 の範囲にしてください")
+    outs = convert(args.pdf, args.outdir, args.dpi, args.prefix, args.pages, args.rotate or 0, args.crop)
     if args.sheet:
         sheet(outs, args.outdir / f"{args.prefix}-sheet.png")
