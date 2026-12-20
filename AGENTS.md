@@ -14,7 +14,9 @@
 README.md                       プラグインの説明（人向け）
 LICENSE                         ライセンス（MIT）
 AGENTS.md                       開発の決まり（このファイル）
-.claude-plugin/plugin.json      プラグインの定義（name: exam-exp-gen）
+.claude-plugin/plugin.json      プラグインの定義（Claude Code）
+.codex-plugin/plugin.json       プラグインの定義（Codex）
+.antigravity-plugin/plugin.json プラグインの定義（Antigravity）
 skills/exam-exp-gen/
 ├── SKILL.md                    スキルの手順（Claude 向け）
 ├── references/                 手順ごとの詳細（SKILL.md から参照する）
@@ -24,6 +26,10 @@ skills/exam-exp-gen/
 
 - `.data/%{EXAM_DIR}/` は、スキルを試すための実データ。原本の PDF と、作った解説が入っている。コミットしない。
 - `.claude/skills/exam-exp-gen` は、スキルを手元で読み込ませるための自分自身へのリンク（git の管理外）。
+- プラグインの定義は、ツールごとに別のフォルダに置く。スキル本体（`skills/`）は 3 つで共通。
+  - ルートに `plugin.json` は置かない。Antigravity が複数ツールのリポジトリでルートの `plugin.json` を無視するため。
+  - マーケットプレイス（`marketplace.json`）は、このリポジトリには置かない。別リポジトリで管理する。
+  - `version`・`description` などは 3 つの `plugin.json` で同じ値にする。変えるときは 3 つとも直す。
 
 `references/` には、解説の書き方の決まりがある。
 

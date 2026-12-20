@@ -10,7 +10,9 @@
     - [4-1. npx skills でインストールする (推奨)](#4-1-npx-skills-でインストールする-推奨)
     - [4-2. npx openskills でインストールする](#4-2-npx-openskills-でインストールする)
     - [4-3. マーケットプレイスからインストールする](#4-3-マーケットプレイスからインストールする)
-    - [4-4. 手元のディレクトリから読み込む](#4-4-手元のディレクトリから読み込む)
+    - [4-4. Codex にプラグインとしてインストールする](#4-4-codex-にプラグインとしてインストールする)
+    - [4-5. 手元のディレクトリから読み込む](#4-5-手元のディレクトリから読み込む)
+    - [4-6. Antigravity にプラグインとしてインストールする](#4-6-antigravity-にプラグインとしてインストールする)
   - [5. 使い方](#5-使い方)
     - [5-1. スキルを使う](#5-1-スキルを使う)
     - [5-2. 作業の流れ](#5-2-作業の流れ)
@@ -25,6 +27,9 @@ exam-exp-gen は、試験問題を読み込んで解説を作る Claude Code プ
 
 学年・科目・読み手は、作成依頼に従います。読み手の指定がなければ、解説を書き始める前に確認します。
 プラグインに入っているスキルは `exam-exp-gen` の 1 つだけです。
+
+プラグインの定義は、Claude Code・Codex・Antigravity のぶんを、それぞれ別のフォルダに置いてあります（`.claude-plugin/`、`.codex-plugin/`、`.antigravity-plugin/`）。スキル本体（`skills/`）は 3 つで共通です。
+マーケットプレイスは別のリポジトリで管理しています。Claude Code と Codex は、マーケットプレイスからプラグインとして入れられます（[4-3](#4-3-マーケットプレイスからインストールする)、[4-4](#4-4-codex-にプラグインとしてインストールする)）。
 
 プロジェクトの構成、開発の決まり、スクリプトのコマンドは [AGENTS.md](AGENTS.md) にあります。
 Claude が従う手順は [SKILL.md](skills/exam-exp-gen/SKILL.md) にあります。
@@ -102,7 +107,7 @@ npx skills add zv-louis/exam-exp-gen --agent claude-code
 
 - 入れる前にスキルの一覧だけ見るには、`--list` を付けます。
 - 更新は `npx skills update`、削除は `npx skills remove exam-exp-gen` です。
-- この方法で入れたスキルは、`/exam-exp-gen` で呼び出します（プラグイン名の接頭辞は付きません）。
+- Claude Code では `/exam-exp-gen`、Codex では `$exam-exp-gen` で呼び出します。
 
 ### 4-2. npx openskills でインストールする
 
@@ -132,7 +137,29 @@ Claude Code の中で、次のコマンドを実行してください。
 
 マーケットプレイスを追加済みなら、2 行目だけで済みます。
 
-### 4-4. 手元のディレクトリから読み込む
+### 4-4. Codex にプラグインとしてインストールする
+
+同じ [zv-plugin-marketplace](https://github.com/zv-louis/zv-plugin-marketplace) から、Codex にもインストールできます。
+ターミナルで、次のコマンドを実行してください。
+
+```bash
+codex plugin marketplace add zv-louis/zv-plugin-marketplace
+codex plugin add exam-exp-gen@zv-plugins
+```
+
+- マーケットプレイスを追加済みなら、2 行目だけで済みます。
+- 確認は `codex plugin list`、削除は `codex plugin remove exam-exp-gen` です。
+- マーケットプレイスの更新は `codex plugin marketplace upgrade` です。
+
+インストール後は、Codex CLI または IDE 拡張で新しいセッションを開き、入力欄に次のように入力します。
+
+```text
+$exam-exp-gen:exam-exp-gen この試験問題の解説を作って
+```
+
+`$` を入力して、候補からスキルを選ぶこともできます。
+
+### 4-5. 手元のディレクトリから読み込む
 
 開発中のプラグインを試すときは、このプロジェクトのディレクトリを指定して、Claude Code を起動します。
 
@@ -140,11 +167,28 @@ Claude Code の中で、次のコマンドを実行してください。
 claude --plugin-dir %{PROJECT_DIR}
 ```
 
+### 4-6. Antigravity にプラグインとしてインストールする
+
+Antigravity CLI（`agy`）で、GitHub リポジトリまたは手元のディレクトリからインストールできます。
+
+```bash
+# GitHub リポジトリから直接インストールする
+agy plugin install https://github.com/zv-louis/exam-exp-gen
+
+# 手元に clone したディレクトリからインストールする
+agy plugin install %{PROJECT_DIR}
+```
+
+- 確認は `agy plugin list`、有効化・無効化は `agy plugin enable exam-exp-gen` / `agy plugin disable exam-exp-gen`、削除は `agy plugin uninstall exam-exp-gen` です。
+- インストール後は、Antigravity App（**Customizations** / **Plugins**）と CLI の両方で同じプラグインとして管理できます。
+- ローカルでプラグインの構成を検証するには、`agy plugin validate %{PROJECT_DIR}` を使います。
+- この方法で入れたスキルは、`/exam-exp-gen` で呼び出します。
+
 ## 5. 使い方
 
 ### 5-1. スキルを使う
 
-試験問題の PDF や画像を置いたディレクトリ（試験ディレクトリ）で、Claude Code に依頼します。
+試験問題の PDF や画像を置いたディレクトリ（試験ディレクトリ）で、Claude Code や Codex などに依頼します。
 
 ```text
 この問題の解説を作って
@@ -155,8 +199,13 @@ claude --plugin-dir %{PROJECT_DIR}
 
 スキルは、名前を指定して直接呼び出すこともできます。呼び出し名は、入れ方で変わります。
 
-- npx skills・npx openskills で入れたとき：`/exam-exp-gen`
-- プラグインとして入れたとき（4-3、4-4）：`/exam-exp-gen:exam-exp-gen`
+| ツール | インストール方法 | 呼び出し名 |
+| --- | --- | --- |
+| Claude Code | スキル単体（4-1、4-2） | `/exam-exp-gen` |
+| Claude Code | プラグイン（4-3、4-5） | `/exam-exp-gen:exam-exp-gen` |
+| Codex | スキル単体（4-1） | `$exam-exp-gen` |
+| Codex | プラグイン（4-4） | `$exam-exp-gen:exam-exp-gen` |
+| Antigravity | プラグイン（4-6） | `/exam-exp-gen` |
 
 ### 5-2. 作業の流れ
 
