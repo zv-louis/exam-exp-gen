@@ -14,7 +14,9 @@ description: 試験ディレクトリの構成と、問題の書き起こし（q
 ├── %{SOURCE_NAME}.pdf            # スキャン PDF（入力）
 ├── %{ANSWER_NAME}.pdf            # 答案用紙のスキャン PDF（入力。判定するときだけ。grading.md）
 ├── solutions.odt         # 解説のアウトプット（任意）。全大問の解説を 1 つにまとめたもの（DOCX なら solutions.docx）
+├── solutions.pdf         # 配布用の PDF（任意。ユーザーが配布用 PDF を求めたときだけ）
 └── intermediates/        # 作成途中のファイル
+    ├── a0.md               # 全体の総合評価・講評・学習アドバイス（任意。複数大問を横断してまとめるとき）
     ├── q%{NUM}.md          # 問題の書き起こし
     ├── a%{NUM}.md          # 解説
     ├── figs/               # 図を作るスクリプト（1 つの図に 1 つ。figures.md）
@@ -31,7 +33,7 @@ description: 試験ディレクトリの構成と、問題の書き起こし（q
 
 - 番号は大問の番号。例：問題 5 なら `intermediates/q5.md`、`intermediates/a5.md`。
 - 作成途中の md と画像は、`intermediates/` 以下に置く。md は `intermediates/` 直下、画像は `intermediates/images/`。
-- 解説のアウトプット（`solutions.odt` または `solutions.docx`）は、試験ディレクトリ直下に置く。`intermediates/` には出さない。確認用の `solutions.pdf` と `check/` は `intermediates/` に置く。
+- 解説のアウトプット（`solutions.odt` または `solutions.docx`、配布用の PDF を求められたときは `solutions.pdf`）は、試験ディレクトリ直下に置く。`intermediates/` には出さない。確認用の `solutions.pdf` と `check/` は `intermediates/` に置く。
 - `intermediates/` と `intermediates/images/` は、スクリプトが自動で作る。`figs/` は、図のスクリプトを書くときに作る。
 - 図の PNG は、`figs/` にある同じ名前のスクリプトから作られる。PNG だけを手で直さない。
 - md と画像は同じ `intermediates/` 以下にあるので、md からは `images/…` と書いて参照する。

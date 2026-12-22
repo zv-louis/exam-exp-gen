@@ -74,6 +74,10 @@ markdown ─(python-markdown)→ HTML ─(LibreOffice)→ ODT ─(zip を書き�
 | 表が 1 行目の途中でページをまたぎ、次のページの先頭に空行が出た | LibreOffice が表をページの途中で分割した | 変換後に `content.xml` の `<style:table-properties>` へ `style:may-break-between-rows="false"` を足し、表を分けないようにした（`STYLE_PATCHES` に入れてある） |
 | 上書きしようとして、`SfxBaseModel::impl_store ... failed`（Abort Code:27）で止まった | 出力先の ODT が LibreOffice で開かれたままで、ロックされていた（`.~lock.%{名前}.odt#` が残る） | 変換の前にロックファイルを調べ、あれば「閉じてからやり直す」と表示して止まる（`check_not_open`）。ユーザーが開いているときは、こちらで閉じない。別の名前で作って内容を確かめ、閉じてもらってから上書きする |
 | 見出しだけ明朝体になった | 本文用のフォント指定が見出しに効かない | CSS で `h1`〜`h4`、`th`、`td` にも `font-family` を指定する |
+| 箇条書きの入れ子が親の番号付きリストに吸収され、番号がずれた | `python-markdown` は半角スペース 4 つの字下げを入れ子とみなすため、2〜3 スペースの箇条書きがフラット化された | 入れ子の箇条書きは半角スペース 4 つで字下げする。番号付きリストの下に長い箇条書きを置くときは、小見出し（`####`）に分ける |
+| 表が罫線のある表にならず、パイプ記号（`\|`）のまま地の文になった | 表の直前に空行がなく、`python-markdown` が表として認識しなかった | 見出しや本文の直後に表を置くときは、必ず 1 行空ける |
+| 引用ブロック（`>`）内の複数段落が 1 段落につながった | 連続した `>` 行は 1 つの段落としてまとめられる | 引用内で段落を分けたいときは、間に空の `>` 行を入れる |
+| 箇条書きの太字見出しと説明文がスペース 1 つでつながった | 太字行の直後に改行だけ置くと、同じ段落の続きとして連結される | 太字見出しの直後に「：」を置いて同じ行に続けるか、段落を分ける |
 
 ## スタイルの調整
 
@@ -91,7 +95,7 @@ markdown ─(python-markdown)→ HTML ─(LibreOffice)→ ODT ─(zip を書き�
 ODT を ZIP として開き、`styles.xml` と `content.xml` を調べる。既定の段落で `style:font-name-asian` が選んだ日本語フォント、`style:language-asian` が `ja`、`style:country-asian` が `JP` になっているか確かめる。本文・見出し・表で別の言語に上書きされていないかも見る。
 
 ODT を目で見るために、PDF にしてから画像にする。
-確認用の PDF と画像は `intermediates/` に置く（試験ディレクトリ直下には出さない）。
+確認用の PDF と画像は `intermediates/` に置く（試験ディレクトリ直下には出さない）。ただし、ユーザーが配布用の PDF も求めたときは、`%{EXAM_DIR}/solutions.pdf` に出す。
 
 ```bash
 uv run %{SKILL_ROOT_DIR}/scripts/md2odt.py %{A_MD_FILES} -o %{EXAM_DIR}/solutions.odt --pdf %{EXAM_DIR}/intermediates/solutions.pdf

@@ -27,10 +27,10 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(uv run:*)
 ## 成果物の置き場所
 
 - 作成途中のファイルは、`%{EXAM_DIR}/intermediates/` に置く。
-  - 問題・解説の md（`q%{NUM}.md`、`a%{NUM}.md`）は `intermediates/` 直下。
+  - 問題・解説の md（`q%{NUM}.md`、`a%{NUM}.md`）は `intermediates/` 直下。複数大問を横断する総合評価・学習アドバイスを作るときは `intermediates/a0.md` に置く。
   - 画像類（PDF のページ画像、図、切り出した画像）は `intermediates/images/`。
   - 図を作るスクリプトは `intermediates/figs/`。
-- 解説のアウトプット（`solutions.odt` または `solutions.docx`）は、`%{EXAM_DIR}` 直下に出す。
+- 解説のアウトプット（`solutions.odt` または `solutions.docx`、配布用の PDF を求められたときは `solutions.pdf`）は、`%{EXAM_DIR}` 直下に出す。
 - `intermediates/` と `intermediates/images/` は、なければ作る。
 
 学年・科目・読み手は、作成依頼に従う。スキルでは特定しない。読み手の指定がなければ、書き始める前にユーザーに確認する（手順 1）。
@@ -60,6 +60,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(uv run:*)
 
 - 試験ディレクトリ（`YYYYMMDD` または `YYYYMMDD_%{EXAM_LABEL}`）を特定する。
   指定がなければユーザーに聞く。
+- 試験ディレクトリに案内ファイル（`index.md` など）や公式の解答・解説があるときは、最初に読んで前提・色分け・撮り直し資料の有無を確認する。
 - スキャン PDF は画像として読む。
   図・表・設問番号・取り消し線など、読み取りにくい箇所は推測せず、ユーザーに確認する。
 - **解説の対象と粒度は、問題から判断できないときは、書き始める前にユーザーに問い合わせる。**
@@ -87,6 +88,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(uv run:*)
 - 書式は [references/output-layout.md](references/output-layout.md) に従う。
 - 問題文の数式・記号は、原本のとおりに写す（[references/formulas.md](references/formulas.md)）。
 - 書き起こしたら、原本と照合できるようユーザーに内容を見せ、確認を待つ。読み取りに迷った箇所があるときは、必ず確認を待つ。迷った箇所がなく、依頼が「解説まで作る」ことなら、見せたまま手順 3 に進んでよい。
+- 国語の長文など問題文が長く、かつ原本や公式解説が手元にある状態で「答案の判定・講評・アドバイス」だけを求められたときは、`q%{NUM}.md` の書き起こしを省いて手順 3 に進んでよい。
 
 ### 3. 解説を書く
 
@@ -105,8 +107,10 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(uv run:*)
   - 答案は、書いてあるとおりに読む。読めない字は、推測せずユーザーに確認する。
   - 向きの違うページは `pdf2png.py --rotate` で回し、手書きは `--crop` で拡大して読む。
   - 判定は 〇・△・✕ で書く。
-  - 配点が問題用紙・答案用紙などに書かれているときだけ、得点を付ける。書かれていなければ、点数は付けず、そのことを書く。配点を推測で決めない。
+  - 配点が問題用紙・答案用紙などに書かれているときだけ、得点を付ける。書かれていなければ（試験全体の満点だけが書かれている場合も含む）、点数は付けず、そのことを書く。配点を推測で決めない。
+  - 本人の自己採点や誤答分析のメモがあるときは、本番の解答と区別して読み、分析への講評も書く。
   - 冒頭に判定の表、設問ごとに講評、まとめの前に模範解答例を置く。
+  - 複数大問の答案をまとめて評価するときは、全大問を横断する総合評価・講評・学習アドバイスを `intermediates/a0.md` にまとめてよい。
 
 ### 4. 図を作る
 
@@ -121,10 +125,10 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(uv run:*)
 - ユーザーが配布用の文書を求めたときだけ行う。
 - 形式は、ユーザーの指定に従う。指定がなければ、LibreOffice があれば ODT、なければ DOCX にする（`fig.py --env` で確認できる）。
 - 次の 4 つは、ODT と DOCX に共通する。
-  - 大問が複数あるときは、すべての `intermediates/a%{NUM}.md` を **1 つの文書**（`%{EXAM_DIR}/solutions.odt` または `%{EXAM_DIR}/solutions.docx`）にまとめる。大問ごとには作らない。
+  - 大問が複数あるときは、すべての `intermediates/a%{NUM}.md` を **1 つの文書**（`%{EXAM_DIR}/solutions.odt` または `%{EXAM_DIR}/solutions.docx`）にまとめる。`intermediates/a0.md` があるときは先頭に並べる。大問ごとには作らない。
   - 文書は、試験ディレクトリ直下に出す。`intermediates/` には出さない。
   - 選んだ日本語フォントに合わせて、文書の東アジア言語を日本語（`ja-JP`）にする。変換後は各形式の「見た目の確認」に従い、既定のフォントと言語が一致しているか確かめる。
-  - 変換時に `--pdf` で PDF も作り、`pdf2png.py` で 70dpi 以上の画像にして崩れを確認する。
+  - 変換時に `--pdf` で PDF も作り、`pdf2png.py` で 70dpi 以上の画像にして崩れを確認する。確認用の PDF は `intermediates/solutions.pdf` に出す。ユーザーが配布用の PDF も求めたときは、`%{EXAM_DIR}/solutions.pdf` に出す。
 - **ODT のとき**は `scripts/md2odt.py` を使う。LibreOffice が必須。手順と注意点は [references/odt-export.md](references/odt-export.md)。
   LibreOffice は CSS をほとんど無視するため、見た目は HTML 属性と変換後のスタイル書き換えで整える。
 - **DOCX のとき**は `scripts/md2docx.py` を使う。LibreOffice は要らない。手順は [references/docx-export.md](references/docx-export.md)。
