@@ -78,10 +78,47 @@ EQ_DPI = 200
 EQ_FONT_PT = 12  # 本文（11pt）より少し大きく
 CJK_RUN = re.compile(r"([℃　-ヿ㐀-鿿＀-￯]+)")  # ℃・かな・漢字・全角
 EQ_BLOCK = re.compile(r"^[ \t]*\$\$(.+?)\$\$[ \t]*$", re.S | re.M)
+FENCED_CODE = re.compile(r"^[ \t]*```.*?^[ \t]*```[ \t]*$", re.S | re.M)
+INLINE_CODE = re.compile(r"`[^`\n]+`")
+INLINE_DOLLAR = re.compile(r"(?<!\\)\$(?!\s)([^$\n]+?)(?<!\s)\$")
+MATHRM_CJK = re.compile(r"\\mathrm\{[^}]*[℃　-ヿ㐀-鿿＀-￯]")
+
+
+def validate_formula_row(row: str):
+    """数式 1 行の中に、matplotlib の mathtext で描けない日本語記法がないか確かめる。"""
+    if r"\text{" in row:
+        raise SystemExit(f"数式の中で \\text{{...}} は使えません（日本語は直接書いてください）: {row}")
+    if MATHRM_CJK.search(row):
+        raise SystemExit(f"\\mathrm{{...}} の中に日本語を入れないでください（日本語は直接書いてください）: {row}")
+
+
+def validate_markdown_dollars(text: str):
+    """行頭の `$$ ... $$` 以外の場所に、未変換の `$$` やインライン `$...$` が残っていないか確かめる。"""
+    # 行番号を保つため、検証対象外のブロックは同じ改行数の空白に置き換える
+    keep_lines = lambda m: "\n" * m.group(0).count("\n")
+    stripped = EQ_BLOCK.sub(keep_lines, FENCED_CODE.sub(keep_lines, text))
+    errors = []
+    for lineno, (raw, line) in enumerate(zip(text.splitlines(), stripped.splitlines()), 1):
+        cleaned = INLINE_CODE.sub("", line).replace(r"\$", "")
+        if "$$" in cleaned:
+            errors.append(
+                f"  {lineno} 行目: 行頭にない `$$` が残っています"
+                f"（引用ブロックや箇条書きの中の `$$` は変換されません） -> {raw.strip()}"
+            )
+            continue
+        for m in INLINE_DOLLAR.finditer(cleaned):
+            if not CJK_RUN.search(m.group(1)):
+                errors.append(
+                    f"  {lineno} 行目: 本文中にインラインの `{m.group(0)}` があります"
+                    f"（Unicode 記号か行頭の `$$ ... $$` にしてください） -> {raw.strip()}"
+                )
+    if errors:
+        raise SystemExit("変換できない数式記法が見つかりました:\n" + "\n".join(errors))
 
 
 def render_formula(row: str) -> bytes:
     """式 1 行を PNG にする。mathtext は日本語の字形を持たないので、日本語の部分は別に描いて基準線をそろえる。"""
+    validate_formula_row(row)
     import matplotlib
 
     matplotlib.use("Agg")
@@ -136,11 +173,15 @@ def formula_img(png: bytes, alt: str) -> str:
 
 def extract_formulas(text: str):
     """`$$ ... $$` を、markdown に壊されない目印に置き換える。式は行ごとに分けて返す。"""
+    validate_markdown_dollars(text)
     blocks = []
 
     def repl(m):
         rows = [" ".join(r.split()) for r in m.group(1).split("\\\\")]
-        blocks.append([r for r in rows if r])
+        rows = [r for r in rows if r]
+        for r in rows:
+            validate_formula_row(r)
+        blocks.append(rows)
         return f"\n\nEQBLOCK{len(blocks) - 1}EQ\n\n"
 
     return EQ_BLOCK.sub(repl, text), blocks

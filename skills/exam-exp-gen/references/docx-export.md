@@ -37,6 +37,7 @@ uv run %{SKILL_ROOT_DIR}/scripts/pdf2png.py %{EXAM_DIR}/intermediates/solutions.
 ```
 
 - `--pdf` は、LibreOffice があればそれで、なければ（Windows で）Word で PDF にする。Word は pywin32 経由で、画面に出さずに動かす。
+- `--sheet` で全体を確認し、表や図の崩れに加えて、大問の末尾・最終ページに 1〜2 行だけ溢れたページがないかも確かめる。
 - 確認用の PDF は `intermediates/solutions.pdf` に出す。ユーザーが配布用の PDF も求めたときは、`%{EXAM_DIR}/solutions.pdf` に出す。
 - Word もないときは PDF を作れない。DOCX だけ作り、ユーザーに開いて確認してもらう。
 

@@ -95,7 +95,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(uv run:*)
 - `intermediates/a%{NUM}.md` に書く。構成と文体は [references/explanation-style.md](references/explanation-style.md) に従う。
 - 計算問題は途中式を省略しない。数値は問題文・表から取り直して検算する。
 - 数式と記号は原本の記法を忠実に再現する。単純な式は Unicode の記号で、分数や根号などは行頭の `$$ ... $$` で書く（ODT・DOCX への変換時に自動で画像になる）。方針は [references/formulas.md](references/formulas.md)。
-- 文体は [references/explanation-style.md](references/explanation-style.md) の「文体」に従う。
+- 文体は [references/explanation-style.md](references/explanation-style.md) の「文体」に従う。読み手の学年で未習の公式を既習の前提にせず、触れるときは学年範囲内の解き方を先に示して発展コラムとして分ける。
 - 書き終えたら、`natural-japanese` など日本語を整えるスキルが使える環境では、解説の文章の推敲に使ってよい。使えない環境では、この工程を省く。
   推敲の決まり（変えてよいもの、保つもの、見直し）は、[references/explanation-style.md](references/explanation-style.md) の「推敲」に従う。
 
@@ -105,7 +105,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(uv run:*)
 - 手順と書式は [references/grading.md](references/grading.md)。要点は次のとおり。
   - 判定する設問は、依頼の範囲だけにする。問題が手元にない設問は、判定しない。
   - 答案は、書いてあるとおりに読む。読めない字は、推測せずユーザーに確認する。
-  - 向きの違うページは `pdf2png.py --rotate` で回し、手書きは `--crop` で拡大して読む。
+  - 向きの違うページは `pdf2png.py --rotate` で回し、手書きの数字・数式・文字は設問ブロックごとに 250〜300 dpi で `--crop` 拡大して読む。
   - 判定は 〇・△・✕ で書く。
   - 配点が問題用紙・答案用紙などに書かれているときだけ、得点を付ける。書かれていなければ（試験全体の満点だけが書かれている場合も含む）、点数は付けず、そのことを書く。配点を推測で決めない。
   - 本人の自己採点や誤答分析のメモがあるときは、本番の解答と区別して読み、分析への講評も書く。
@@ -118,7 +118,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(uv run:*)
 - まず、図ごとに作り方を決める：A. 切り出し、B. 書き込み、C. データ図、D. 模式図。
   問題の図は再描画せず切り出す。写実的な絵と新しい地図は描かない。
 - 図は 1 つずつスクリプト（`intermediates/figs/%{FIG_NAME}.py`）にし、`scripts/fig.py` で実行して `intermediates/images/` に PNG を作る。
-- 作った画像は必ず開いて、文字の欠け・重なりと、原本との一致を確かめる。
+- 作った画像は必ず開いて、文字の欠け・重なり、原本との一致、一直線であるべき線が折れ曲がっていないかを確かめる。
 
 ### 5. ODT または DOCX に変換する（任意）
 
