@@ -27,7 +27,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(uv run:*)
 ## 成果物の置き場所
 
 - 作成途中のファイルは、`%{EXAM_DIR}/intermediates/` に置く。
-  - 問題・解説の md（`q%{NUM}.md`、`a%{NUM}.md`）は `intermediates/` 直下。複数大問を横断する総合評価・学習アドバイスを作るときは `intermediates/a0.md` に置く。
+  - 問題・解説の md（`q%{NUM}.md`、`a%{NUM}.md`）は `intermediates/` 直下。大問の中に独立した小問群（〔1〕〔2〕など）が複数あるときは、`q%{NUM}_%{SUB_NUM}.md`・`a%{NUM}_%{SUB_NUM}.md` に分けてよい。複数大問を横断する総合評価・学習アドバイスを作るときは `intermediates/a0.md` に置く。
   - 画像類（PDF のページ画像、図、切り出した画像）は `intermediates/images/`。
   - 図を作るスクリプトは `intermediates/figs/`。
 - 解説のアウトプット（`solutions.odt` または `solutions.docx`、配布用の PDF を求められたときは `solutions.pdf`）は、`%{EXAM_DIR}` 直下に出す。
@@ -79,7 +79,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(uv run:*)
   uv run %{SKILL_ROOT_DIR}/scripts/pdf2png.py %{EXAM_DIR}/%{SOURCE_NAME}.pdf -o %{EXAM_DIR}/intermediates/images
   ```
 
-  既定の 200dpi は、図の切り出しにも使える解像度。読むだけなら `--dpi 120` でも足りる。
+  既定の 200dpi は、図の切り出しにも使える解像度。読むだけなら `--dpi 120` でも足りる。PDF が複数あるときは、画像の上書きを防ぐため `--prefix` でファイルごとに頭文字を変える。
 - 科目は理科に限らない（数学もある）。大問ごとに `intermediates/q%{NUM}.md`、`intermediates/a%{NUM}.md` を作る。
 
 ### 2. 問題を書き起こす

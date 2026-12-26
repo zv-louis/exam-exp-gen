@@ -32,6 +32,7 @@ description: 試験ディレクトリの構成と、問題の書き起こし（q
 ```
 
 - 番号は大問の番号。例：問題 5 なら `intermediates/q5.md`、`intermediates/a5.md`。
+- 大問の中に独立した長文・英作文などの小問群（〔1〕〔2〕など）が複数あり、1 ファイルにすると見出し階層が深くなるときは、`intermediates/q%{NUM}_%{SUB_NUM}.md`、`intermediates/a%{NUM}_%{SUB_NUM}.md` に分けてよい。ODT・DOCX に変換するときは、ファイルごとに改ページされる。
 - 作成途中の md と画像は、`intermediates/` 以下に置く。md は `intermediates/` 直下、画像は `intermediates/images/`。
 - 解説のアウトプット（`solutions.odt` または `solutions.docx`、配布用の PDF を求められたときは `solutions.pdf`）は、試験ディレクトリ直下に置く。`intermediates/` には出さない。確認用の `solutions.pdf` と `check/` は `intermediates/` に置く。
 - `intermediates/` と `intermediates/images/` は、スクリプトが自動で作る。`figs/` は、図のスクリプトを書くときに作る。
