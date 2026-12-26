@@ -217,10 +217,17 @@ STYLE_PATCHES = [
 def japanese_styles(roots):
     """LibreOffice の既定の東アジア言語とフォントを日本語用にそろえる。"""
     style = "{urn:oasis:names:tc:opendocument:xmlns:style:1.0}"
+    fo = "{urn:oasis:names:tc:opendocument:xmlns:xsl-fo-compatible:1.0}"
     lang, country = JP_LOCALE.split("-")
     font = jp_font()
     replaced = set()
     for root in roots:
+        for props in root.iter(style + "table-cell-properties"):
+            if props.get(fo + "background-color") == "#f5f8fd":
+                props.set(fo + "padding-left", "0.3cm")
+                props.set(fo + "padding-right", "0.2cm")
+                props.set(fo + "padding-top", "0.12cm")
+                props.set(fo + "padding-bottom", "0.12cm")
         for props in root.iter(style + "text-properties"):
             attrs = props.attrib
             name = attrs.get(style + "font-name-asian")
@@ -263,6 +270,16 @@ def md_to_body(src: Path) -> str:
     text, blocks = extract_formulas(src.read_text(encoding="utf-8"))
     body = markdown.markdown(text, extensions=["tables", "fenced_code"])
     body = body.replace("<table>", '<table border="1" cellspacing="0" cellpadding="3">')
+    # LibreOffice は blockquote 内のリストで左罫線がずれて背景色も消えるため、1×1 の枠なし表にする
+    body = body.replace(
+        "<blockquote>",
+        '<table border="0" cellspacing="0" cellpadding="6" width="100%"><tr>'
+        '<td bgcolor="#f5f8fd" style="border-left: 4px solid #1e64c8;">',
+    )
+    body = body.replace(
+        "</blockquote>",
+        '</td></tr></table><p style="font-size: 2pt; margin: 0;">&nbsp;</p>',
+    )
     return embed_formulas(embed_images(body, src.parent), blocks)
 
 
