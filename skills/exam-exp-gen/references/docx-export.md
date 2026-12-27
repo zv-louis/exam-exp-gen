@@ -37,7 +37,7 @@ uv run %{SKILL_ROOT_DIR}/scripts/pdf2png.py %{EXAM_DIR}/intermediates/solutions.
 ```
 
 - `--pdf` は、LibreOffice があればそれで、なければ（Windows で）Word で PDF にする。Word は pywin32 経由で、画面に出さずに動かす。
-- `--sheet` で全体を確認し、表や図の崩れに加えて、大問の末尾・最終ページに 1〜2 行だけ溢れたページがないかも確かめる。
+- `--sheet` で全体を確認する（12 ページごとに 1 枚）。表や図の崩れに加えて、「余白の多いページ」と表示されたページで、大問の末尾の 1〜2 行だけが溢れていないかも確かめる。
 - 確認用の PDF は `intermediates/solutions.pdf` に出す。ユーザーが配布用の PDF も求めたときは、`%{EXAM_DIR}/solutions.pdf` に出す。
 - Word もないときは PDF を作れない。DOCX だけ作り、ユーザーに開いて確認してもらう。
 
@@ -58,6 +58,7 @@ uv run %{SKILL_ROOT_DIR}/scripts/pdf2png.py %{EXAM_DIR}/intermediates/solutions.
 | 縦長の図が 1 ページを占めた | 図の幅だけを決めていた | 高さを `IMG_MAX_HEIGHT`（9.5cm）までにする |
 | 引用ブロック内の箇条書きで、左罫線と字下げがずれた | `List Bullet` などのぶら下げ字下げに、引用用の左字下げを重ねた | 引用ブロックを、左にアクセント罫線と背景色を付けた 1×1 の枠なし表にする |
 | 2 つ目以降の番号付きリストが 1 に戻らず連番になった | 組み込みの `List Number` スタイルが同じ番号定義（`numId`）を共有している | 番号付きリストを開くたびに、`startOverride` を付けた新しい `numId` を割り当てる |
+| 太字にならず、`**` がそのまま見えた | 太字の端にかっこがあり、外側に文字が続いていた（`**「水」**と`）。または、太字の中に斜体を入れ子にしていた（`***y* ＝ 4*x***`） | 変換前に `unrendered_bold` で検出し、行番号を出してエラーで止める。DOCX は作らない。原稿を直してから変換し直す（[explanation-style.md](explanation-style.md) の「ODT・DOCX 変換を見据えた記法」） |
 
 ODT と同じく、表は行の途中でページを分けない（`cantSplit`）。ページをまたいだときは、見出し行を繰り返す（`tblHeader`）。
 

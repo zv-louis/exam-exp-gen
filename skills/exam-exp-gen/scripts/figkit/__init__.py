@@ -112,17 +112,22 @@ def canvas(xlim: tuple[float, float], ylim: tuple[float, float], w: float = WIDT
     return fig, ax
 
 
-def on_image(src: str | Path, w: float = WIDTH_CM):
-    """画像（切り出した問題の図など）の上に書き込む用。座標は画像の画素（左上が原点、y は下向き）。"""
+def on_image(src: str | Path, w: float = WIDTH_CM, margin: tuple[int, int, int, int] = (0, 0, 0, 0)):
+    """画像（切り出した問題の図など）の上に書き込む用。座標は画像の画素（左上が原点、y は下向き）。
+
+    margin は、画像の外に足す余白の (左, 上, 右, 下) の画素。方眼などの図で、注記を線に重ねずに外へ置くときに使う。
+    余白をふくめた全体の幅が w になる。
+    """
     from PIL import Image
 
     img = Image.open(src)
     iw, ih = img.size
-    fig = plt.figure(figsize=(w * CM, w * CM * ih / iw))
+    left, top, right, bottom = margin
+    fig = plt.figure(figsize=(w * CM, w * CM * (ih + top + bottom) / (iw + left + right)))
     ax = fig.add_axes((0, 0, 1, 1))
     ax.imshow(img, extent=(0, iw, ih, 0), interpolation="lanczos")
-    ax.set_xlim(0, iw)
-    ax.set_ylim(ih, 0)
+    ax.set_xlim(-left, iw + right)
+    ax.set_ylim(ih + bottom, -top)
     ax.axis("off")
     return fig, ax
 
@@ -181,12 +186,25 @@ def save(fig, target: str | Path) -> Path:
     return out
 
 
-def crop(src: str | Path, box: tuple[int, int, int, int], target: str | Path) -> Path:
-    """画像の一部を切り出して保存する。box は (左, 上, 右, 下) の画素。"""
-    from PIL import Image
+def crop(
+    src: str | Path,
+    box: tuple[int, int, int, int],
+    target: str | Path,
+    erase: list[tuple[int, int, int, int]] = (),
+) -> Path:
+    """画像の一部を切り出して保存する。box は (左, 上, 右, 下) の画素。
+
+    erase は、余白にある書き込みを消す範囲のリスト（座標は box と同じく、元の画像の画素）。紙の色で塗りつぶす。
+    格子線や印刷された文字にかかる範囲には使わない（線や文字も消えるため）。
+    """
+    from PIL import Image, ImageDraw, ImageStat
 
     out = out_path(target)
     out.parent.mkdir(parents=True, exist_ok=True)
-    Image.open(src).crop(box).save(out)
+    img = Image.open(src).convert("RGB")
+    for area in erase:
+        paper = tuple(int(v) for v in ImageStat.Stat(img.crop(area)).median)  # 余白なので、中央値が紙の色になる
+        ImageDraw.Draw(img).rectangle(area, fill=paper)
+    img.crop(box).save(out)
     print(f"保存しました: {out}")
     return out

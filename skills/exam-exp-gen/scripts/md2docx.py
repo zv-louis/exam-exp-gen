@@ -43,7 +43,7 @@ from markdown_it import MarkdownIt
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from figkit.env import JP_LOCALE, jp_font, mono_font, utf8_console  # noqa: E402
-from md2odt import EQ_DPI, extract_formulas, render_formula  # noqa: E402
+from md2odt import EQ_DPI, extract_formulas, render_formula, unrendered_bold  # noqa: E402
 
 ACCENT = RGBColor(0x1E, 0x64, 0xC8)
 ACCENT_HEX = "1E64C8"
@@ -491,6 +491,8 @@ class Builder:
 # ---- 変換 -----------------------------------------------------------------
 
 def convert(srcs: list[Path], out: Path):
+    if errors := [e for src in srcs if (e := unrendered_bold(src))]:
+        raise SystemExit("\n".join(errors))
     doc = Document()
     setup_styles(doc)
     md = MarkdownIt("commonmark").enable("table")

@@ -11,7 +11,7 @@ PDF をページごとの PNG にする（pdftoppm・pdfinfo の代わり。Linu
 
 使い方:
   uv run pdf2png.py %{SOURCE_NAME}.pdf -o %{EXAM_DIR}/intermediates/images        (200dpi、page-1.png, page-2.png …)
-  uv run pdf2png.py solutions.pdf -o %{OUT_DIR} --dpi 70 --sheet                    (確認用。全ページを 1 枚に並べた画像も作る)
+  uv run pdf2png.py solutions.pdf -o %{OUT_DIR} --dpi 70 --sheet                    (確認用。全ページを並べた画像も作り、余白の多いページを表示する)
   uv run pdf2png.py solutions.pdf --info                                          (ページ数だけ表示)
   uv run pdf2png.py %{SOURCE_NAME}.pdf -o %{OUT_DIR} --pages 1 --rotate 180       (上下逆さまのページを回して書き出す)
   uv run pdf2png.py %{SOURCE_NAME}.pdf -o %{OUT_DIR} --pages 1 --crop 0.1 0.5 0.9 0.9 --dpi 250   (一部を拡大して読む)
@@ -56,6 +56,34 @@ def convert(
     return outs
 
 
+SHEET_PAGES = 12  # 一覧画像 1 枚に並べるページ数。多すぎると、縮んで読めなくなる
+SPARSE = 0.5  # 内容がページの高さのこの割合より上で終わっていたら、余白の多いページとして表示する
+
+
+def sheets(images: list[Path], outdir: Path, prefix: str) -> list[Path]:
+    """一覧画像を作る。SHEET_PAGES ページを超えるときは、-sheet-1.png、-sheet-2.png … に分ける。"""
+    for old in [outdir / f"{prefix}-sheet.png", *outdir.glob(f"{prefix}-sheet-[0-9]*.png")]:
+        old.unlink(missing_ok=True)  # 前回の一覧が残ると、古いページを見てしまう
+    groups = [images[i : i + SHEET_PAGES] for i in range(0, len(images), SHEET_PAGES)]
+    if len(groups) == 1:
+        return [sheet(groups[0], outdir / f"{prefix}-sheet.png")]
+    return [sheet(g, outdir / f"{prefix}-sheet-{k}.png") for k, g in enumerate(groups, 1)]
+
+
+def report_sparse(images: list[Path], numbers: list[int]):
+    """下の余白が多いページを表示する（章の末尾の数行だけが、次のページに溢れたときに気づくため）。"""
+    from PIL import Image
+
+    found = []
+    for n, p in zip(numbers, images):
+        im = Image.open(p).convert("L")
+        box = im.point(lambda v: 255 if v < 245 else 0).getbbox()  # 白以外の範囲
+        bottom = box[3] / im.height if box else 0
+        if bottom < SPARSE:
+            found.append(f"{n} ページ（上から {bottom:.0%} まで）")
+    print("余白の多いページ: " + ("、".join(found) if found else "なし"))
+
+
 def sheet(images: list[Path], out: Path, cols: int = 4) -> Path:
     """ページ画像を格子状に並べた 1 枚を作る（全体の崩れを一度に見るため）。"""
     from PIL import Image
@@ -91,7 +119,7 @@ if __name__ == "__main__":
         metavar=("X0", "Y0", "X1", "Y1"),
         help="書き出す範囲。左上と右下を 0〜1 の割合で指定する（回転のあとの画像に対して）。手書きを拡大して読むときに使う",
     )
-    ap.add_argument("--sheet", action="store_true", help="全ページを並べた %%{PREFIX}-sheet.png も作る")
+    ap.add_argument("--sheet", action="store_true", help=f"全ページを並べた一覧画像も作り、余白の多いページを表示する（{SHEET_PAGES} ページごとに 1 枚）")
     ap.add_argument("--info", action="store_true", help="ページ数を表示するだけ")
     args = ap.parse_args()
 
@@ -104,4 +132,5 @@ if __name__ == "__main__":
         ap.error("--crop は X0 < X1、Y0 < Y1 で、すべて 0〜1 の範囲にしてください")
     outs = convert(args.pdf, args.outdir, args.dpi, args.prefix, args.pages, args.rotate or 0, args.crop)
     if args.sheet:
-        sheet(outs, args.outdir / f"{args.prefix}-sheet.png")
+        sheets(outs, args.outdir, args.prefix)
+        report_sparse(outs, args.pages or list(range(1, len(outs) + 1)))

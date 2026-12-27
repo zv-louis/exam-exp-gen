@@ -81,7 +81,7 @@ uv run skills/exam-exp-gen/scripts/pdf2png.py %{EXAM_DIR}/%{SOURCE_NAME}.pdf -o 
 - `--pages N [N ...]`：書き出すページ（1 始まり）。省くとすべて。
 - `--rotate {90,180,270}`：時計回りに回す角度。逆さまにスキャンされたページ用。
 - `--crop X0 Y0 X1 Y1`：書き出す範囲（0〜1 の割合）。手書きを拡大して読むときに使う。
-- `--sheet`：全ページを並べた `%{PREFIX}-sheet.png` も作る。
+- `--sheet`：全ページを並べた `%{PREFIX}-sheet.png` も作る。12 ページを超えると `%{PREFIX}-sheet-1.png` … に分ける。下の余白が多いページの番号も表示する。
 - `--info`：ページ数を表示するだけ。
 
 #### `fig.py`
@@ -109,10 +109,11 @@ uv run skills/exam-exp-gen/scripts/md2docx.py %{EXAM_DIR}/intermediates/a5.md %{
 - `md`：変換する md。複数なら 1 つの DOCX にまとめる。
 - `-o, --output FILE`：出力する DOCX。md が複数のときは必須。
 - `--pdf FILE`：確認用の PDF も作る。
+- 太字にならず `**` が残る箇所があると、行番号を出してエラーで止まる。
 
 #### `md2odt.py`
 
-md を ODT にする。LibreOffice を使う。引数は `md2docx.py` と同じ。
+md を ODT にする。LibreOffice を使う。引数は `md2docx.py` と同じ。太字にならない `**` は、警告だけを出す。
 
 ```bash
 uv run skills/exam-exp-gen/scripts/md2odt.py %{EXAM_DIR}/intermediates/a5.md -o %{EXAM_DIR}/solutions.odt

@@ -16,7 +16,7 @@ markdown ─(python-markdown)→ HTML ─(LibreOffice)→ ODT ─(zip を書き�
 
 - 変換スクリプトは、このスキルの `scripts/md2odt.py`（`%{SKILL_ROOT_DIR}` は SKILL.md のある場所）。
 - 前提は uv と LibreOffice。pandoc など、pip で入らない外部コマンドは使わない。
-- スクリプトには **inline metadata（PEP 723）で依存（`markdown`、`matplotlib`、`lxml`）を書いてある。** `uv run` で実行すれば、依存は uv が自動で用意する。
+- スクリプトには **inline metadata（PEP 723）で依存（`markdown`、`markdown-it-py`、`matplotlib`、`lxml`）を書いてある。** `uv run` で実行すれば、依存は uv が自動で用意する。
   仮想環境を作る必要も、`uv pip install` する必要もない。
   ほかのパッケージが必要になったら、スクリプト先頭の `dependencies` に足す。
 - 本文のフォントと LibreOffice の場所は、OS に合わせて `scripts/figkit/env.py` が探す（[figures.md](figures.md) の「フォント」）。
@@ -82,6 +82,8 @@ markdown ─(python-markdown)→ HTML ─(LibreOffice)→ ODT ─(zip を書き�
 | 途中式が縦に間延びしてページ数が増えた | 連続する途中式を 1 行ごとに別々の `$$ ... $$` に分けた | 連続する途中式は 1 つの `$$ ... $$` の中で `\\` で区切る |
 | 数式内に `\text{...}` や `\mathrm{日本語}`、本文中にインライン `$...$` が混ざった | LaTeX 慣習の記法がそのまま入り、字形欠けや未変換が起きた | 変換前に `extract_formulas` と `render_formula` で検出し、エラーで止めるようにした |
 | 引用ブロック内の箇条書きで、左罫線が段落ごとに分かれてずれ、背景色も消えた | LibreOffice の HTML 取り込みが `blockquote` 内のリストの左罫線を段落単位で分割した | `blockquote` を 1×1 の枠なし表に置き換え、変換後にセルの余白（`fo:padding`）を足す |
+| ODT では太字なのに、DOCX とプレビューでは `**` がそのまま見えた | 太字の端にかっこがあり、外側に文字が続いていた（`**「水」**と`）。または、太字の中に斜体を入れ子にしていた（`***y* ＝ 4*x***`）。`python-markdown` は太字にするが、CommonMark では太字にならない | 変換時に `unrendered_bold` で検出し、警告を出す（ODT は作る）。原稿の直し方は [explanation-style.md](explanation-style.md) の「ODT・DOCX 変換を見据えた記法」 |
+| 40 ページを超える文書で、一覧画像の文字がつぶれて崩れに気づけなかった | 全ページを 1 枚に並べていた | `--sheet` を 12 ページごとに分け、余白の多いページも表示するようにした |
 
 ## スタイルの調整
 
@@ -107,7 +109,8 @@ uv run %{SKILL_ROOT_DIR}/scripts/pdf2png.py %{EXAM_DIR}/intermediates/solutions.
 uv run %{SKILL_ROOT_DIR}/scripts/pdf2png.py %{EXAM_DIR}/intermediates/solutions.pdf -o %{EXAM_DIR}/intermediates/check --dpi 70 --sheet
 ```
 
-- `--sheet` を付けると、全ページを 1 枚に並べた `page-sheet.png` もできる。全体の崩れや、大問の末尾・最終ページに 1〜2 行だけ溢れたページがないかを一度に確認できる。
+- `--sheet` を付けると、全ページを並べた `page-sheet.png` もできる。12 ページを超えると、`page-sheet-1.png`、`page-sheet-2.png` … に分かれる。全体の崩れを一度に確認できる。
+- `--sheet` は、内容がページの上半分で終わるページを「余白の多いページ」として表示する。そのページを開き、大問の末尾の 1〜2 行だけが溢れていないかを見る。大問の終わりで自然に空いたページは、直さなくてよい。
 - 低い解像度（50dpi）で見ると、文字が実際より小さく見える。最初「文字が小さすぎる」と誤認した。確認は 70dpi 以上で行う。
 
 ## 残っている課題

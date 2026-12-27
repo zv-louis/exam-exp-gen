@@ -42,6 +42,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(uv run:*)
 3. **解説を書く**：`intermediates/a%{NUM}.md` を作る。答案用紙があるときは、答案の判定も書く（手順 3-2）。
 4. **図を作る**：必要な図を `intermediates/images/` に作り、md から参照する。
 5. **（任意）ODT または DOCX に変換する**：解説のアウトプットとして、試験ディレクトリ直下に `.odt` か `.docx` を作る。
+6. **（任意）レビューの指摘を反映する**：指摘を原本で確かめてから直す。
 
 各段階の詳細は `references/` を参照する。
 
@@ -93,6 +94,7 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(uv run:*)
 ### 3. 解説を書く
 
 - `intermediates/a%{NUM}.md` に書く。構成と文体は [references/explanation-style.md](references/explanation-style.md) に従う。
+- 対象読者の基礎的な理解を重視し、段階的に説明する。依頼に別の指定があれば、そちらに従う。
 - 計算問題は途中式を省略しない。数値は問題文・表から取り直して検算する。
 - 数式と記号は原本の記法を忠実に再現する。単純な式は Unicode の記号で、分数や根号などは行頭の `$$ ... $$` で書く（ODT・DOCX への変換時に自動で画像になる）。方針は [references/formulas.md](references/formulas.md)。
 - 文体は [references/explanation-style.md](references/explanation-style.md) の「文体」に従う。読み手の学年で未習の公式を既習の前提にせず、触れるときは学年範囲内の解き方を先に示して発展コラムとして分ける。
@@ -109,7 +111,9 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(uv run:*)
   - 判定は 〇・△・✕ で書く。
   - 配点が問題用紙・答案用紙などに書かれているときだけ、得点を付ける。書かれていなければ（試験全体の満点だけが書かれている場合も含む）、点数は付けず、そのことを書く。配点を推測で決めない。
   - 本人の自己採点や誤答分析のメモがあるときは、本番の解答と区別して読み、分析への講評も書く。
-  - 冒頭に判定の表、設問ごとに講評、まとめの前に模範解答例を置く。
+  - 誤答・減点の箇所から、対象読者の理解度とつまずきやすいポイントを分析し、講評と解説の本文に反映する。
+  - 冒頭に判定の表、設問ごとに講評、まとめの前に模範解答例を置く。記述設問がない、または 1 問だけの大問では、模範解答例の節を省いてよい。
+  - 正答例の「〜がなければ不可」は、必要条件として読む。実際の採点と判定が割れたら、ユーザーへの報告に書く。
   - 複数大問の答案をまとめて評価するときは、全大問を横断する総合評価・講評・学習アドバイスを `intermediates/a0.md` にまとめてよい。
 
 ### 4. 図を作る
@@ -128,10 +132,19 @@ allowed-tools: Read, Write, Edit, Glob, Grep, Bash(uv run:*)
   - 大問が複数あるときは、すべての `intermediates/a%{NUM}.md` を **1 つの文書**（`%{EXAM_DIR}/solutions.odt` または `%{EXAM_DIR}/solutions.docx`）にまとめる。`intermediates/a0.md` があるときは先頭に並べる。大問ごとには作らない。
   - 文書は、試験ディレクトリ直下に出す。`intermediates/` には出さない。
   - 選んだ日本語フォントに合わせて、文書の東アジア言語を日本語（`ja-JP`）にする。変換後は各形式の「見た目の確認」に従い、既定のフォントと言語が一致しているか確かめる。
-  - 変換時に `--pdf` で PDF も作り、`pdf2png.py` で 70dpi 以上の画像にして崩れを確認する。確認用の PDF は `intermediates/solutions.pdf` に出す。ユーザーが配布用の PDF も求めたときは、`%{EXAM_DIR}/solutions.pdf` に出す。
+  - 変換時に `--pdf` で PDF も作り、`pdf2png.py --sheet` で 70dpi 以上の画像にして崩れを確認する。「余白の多いページ」と表示されたページは、開いて見る。確認用の PDF は `intermediates/solutions.pdf` に出す。ユーザーが配布用の PDF も求めたときは、`%{EXAM_DIR}/solutions.pdf` に出す。
 - **ODT のとき**は `scripts/md2odt.py` を使う。LibreOffice が必須。手順と注意点は [references/odt-export.md](references/odt-export.md)。
   LibreOffice は CSS をほとんど無視するため、見た目は HTML 属性と変換後のスタイル書き換えで整える。
 - **DOCX のとき**は `scripts/md2docx.py` を使う。LibreOffice は要らない。手順は [references/docx-export.md](references/docx-export.md)。
+
+### 6. レビューの指摘を反映する（任意）
+
+- ユーザーが、ほかの人や AI によるレビューを渡したときだけ行う。
+- 指摘は、そのまま信じない。1 件ずつ、問題・答案・正答例の原本と照合する。図の指摘は、原本の画素で測る。
+- 正しい指摘だけを直す。同じ種類の誤りが、ほかの大問にもないか探す。
+- 誤っている指摘は、直さない。
+- 直したあと、判定の表・まとめの表・`a0.md` の数と記述をそろえる。文書を作ってあれば、変換し直して見た目を確かめる。
+- ユーザーには、直したものと、採用しなかったもの（理由を添える）を分けて報告する。
 
 ## 実行環境
 
@@ -165,4 +178,5 @@ Linux・macOS・Windows のどれでも動くようにする。
 - 答案は、書いてあるとおりに読む。誤りを直して読まない。読めない字は、確認する。
 - 問題の内容を書き換えない。誤字や取り消しがあれば、そのまま書き起こして注記する。
 - 答えは、問題文と表から導けることを確認してから書く。
+- レビューの指摘は、原本で確かめてから直す（手順 6）。
 - 試験ディレクトリの外にファイルを作らない。

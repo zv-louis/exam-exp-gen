@@ -55,3 +55,8 @@ SKILL.md と references では、実行時に値が決まるものを `%{...}` �
 | `%{QUESTION_TEXT}` | 設問文 |
 | `%{QUESTION_ID}` | 答案の判定の表に書く設問の番号 |
 | `%{STUDENT_ANSWER}` | 答案に書かれていた解答 |
+| `%{INTENT}` | 大問のねらい（何の力を見る問題か） |
+| `%{PATTERN}` | よく出る問題の、出題の形 |
+| `%{FIRST_STEP}` | その形の問題で、最初にすること |
+| `%{PRACTICE_QUESTION}` | 類題の問題文 |
+| `%{PRACTICE_ANSWER}` | 類題の答え |

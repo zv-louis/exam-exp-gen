@@ -4,6 +4,7 @@
 # dependencies = [
 #     "lxml",
 #     "markdown",
+#     "markdown-it-py",
 #     "matplotlib",
 # ]
 # ///
@@ -39,6 +40,7 @@ from pathlib import Path
 
 import markdown
 from lxml import etree
+from markdown_it import MarkdownIt
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from figkit.env import JP_LOCALE, jp_font, mono_font, soffice, utf8_console  # noqa: E402
@@ -114,6 +116,39 @@ def validate_markdown_dollars(text: str):
                 )
     if errors:
         raise SystemExit("変換できない数式記法が見つかりました:\n" + "\n".join(errors))
+
+
+def unrendered_bold(src: Path) -> str:
+    """太字にならず `**` のまま残る箇所をさがし、知らせる文にして返す（なければ空文字）。
+
+    太字の端がかっこなどの記号で、すぐ外側に文字が続くと（例：`**「水」**と`）、CommonMark では太字にならない。
+    太字の中に斜体を入れ子にしたとき（例：`***y* ＝ 4*x***`）も、組み合わせがずれて `**` が残ることがある。
+    ODT（python-markdown）では太字になるが、DOCX（markdown-it-py）とプレビューでは `**` が見えてしまう。
+    そのため、md2docx.py はエラーで止め、md2odt.py は警告だけ出す。
+    """
+    text = EQ_BLOCK.sub(lambda m: "\n" * m.group(0).count("\n"), src.read_text(encoding="utf-8"))
+    found = []
+    # エスケープした `\*` は、文字としての `*` なので対象から外す
+    for token in MarkdownIt("commonmark").enable("table").parse(text.replace(r"\*", "＊")):
+        if token.type != "inline":
+            continue
+        lineno = token.map[0] + 1
+        line = ""
+        for child in [*token.children, None]:
+            if child is None or child.type in ("softbreak", "hardbreak"):
+                if "**" in line:
+                    found.append(f"  {lineno} 行目: {line.strip()}")
+                line = ""
+                lineno += 1
+            elif child.type == "text":
+                line += child.content
+    if not found:
+        return ""
+    return (
+        f"{src.name}: 太字にならない `**` があります"
+        "（かっこは太字の外に出してください。例：`**「水」**と` → `「**水**」と`。"
+        "太字の中に斜体は入れないでください。例：`***y* ＝ 4*x***` → `**y ＝ 4x**`）\n" + "\n".join(found)
+    )
 
 
 def render_formula(row: str) -> bytes:
@@ -267,6 +302,8 @@ def adjust_styles(odt: Path):
 
 
 def md_to_body(src: Path) -> str:
+    if warning := unrendered_bold(src):
+        print(f"警告（ODT では太字になりますが、DOCX とプレビューでは崩れます）\n{warning}")
     text, blocks = extract_formulas(src.read_text(encoding="utf-8"))
     body = markdown.markdown(text, extensions=["tables", "fenced_code"])
     body = body.replace("<table>", '<table border="1" cellspacing="0" cellpadding="3">')
